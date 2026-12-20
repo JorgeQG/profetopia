@@ -99,3 +99,11 @@ Producción no se queda muy atrás: lo aprobado sube apenas se aprueba. Si una p
 - La contraseña de la base la generó Supabase y no quedó guardada; si hace falta, se cambia en Project Settings → Database. Nunca va al repo (es público).
 - Al crear el proyecto se activó "RLS automático en tablas nuevas" y se dejó apagado "acceso automático de la API a tablas nuevas": los permisos se dan explícitamente en cada migración (`seguridad.md`).
 - **Producción:** sin crear. Antes de abrir: organización Pro (el plan gratis se pausa tras 7 días sin uso y no tiene respaldos).
+
+### Demo navegable (2026-12-20, pedido del usuario)
+- `apps/demo` es una app Next.js aparte, de **solo lectura**, publicada en el proyecto de Vercel `profetopia-demo` → https://profetopia-demo.vercel.app. Sirve para mostrar la búsqueda real antes de que existan las pantallas de la Fase 3.
+- Llama a `search_offerings` y lee `areas` por la API REST de Supabase con la clave publicable: solo puede lo que `anon` puede (verificado en el banco SQL). No reserva ni escribe nada.
+- Estilo "cuaderno escolar" (papel crema, tinta azul, destacador amarillo; Fraunces + Atkinson Hyperlegible), elegido por el usuario **solo para la demo**; la marca real se decide en la Fase 3.
+- Usa chips (radios nativos ocultos) en vez de `select` y `type=date`: cumple la convención de no usar controles nativos de fecha ni listas.
+- `noindex` por cabecera y metadatos: los profesores son ficticios.
+- Cada push a `main` despliega los dos proyectos de Vercel (pruebas y demo). Cuando la web real tenga la búsqueda (Fase 3), la demo se puede archivar.

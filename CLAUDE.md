@@ -81,6 +81,7 @@ Detalle: `docs/arquitectura.md`.
 | Dirección | profetopia.cl *(por confirmar)* | `profetopia-pruebas.vercel.app` (Vercel: equipo JQG, proyecto `profetopia-pruebas`, raíz `apps/web`) |
 | Supabase | *por crear* (organización Pro antes de abrir) | `profetopia-pruebas`, ref `bcbxaydjhnfwiakeokpf`, São Paulo (sa-east-1), plan gratis, cuenta jorgequezadaappstore. RLS automático en tablas nuevas; sin acceso automático de la API a tablas nuevas |
 | Repo | github.com/JorgeQG/profetopia (público), rama `main` | misma rama: cada push a `main` despliega pruebas |
+| Demo | (no aplica) | https://profetopia-demo.vercel.app (Vercel `profetopia-demo`, raíz `apps/demo`): búsqueda de solo lectura sobre la base de pruebas |
 | Pagos | reales | prueba + pago simulado |
 | `robots.txt` | abierto | cierra todo |
 
