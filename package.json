@@ -1,0 +1,19 @@
+{
+  "name": "profetopia",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=web",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "test:e2e": "echo \"E2E llega en la Fase 9\""
+  },
+  "devDependencies": {
+    "turbo": "^2"
+  }
+}
