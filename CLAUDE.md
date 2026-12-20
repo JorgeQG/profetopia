@@ -78,7 +78,7 @@ Detalle: `docs/arquitectura.md`.
 ### Ambientes
 | | Producción | Pruebas |
 |---|---|---|
-| Dirección | profetopia.cl *(por confirmar)* | `profetopia-pruebas-jqg.vercel.app` (Vercel: equipo JQG, proyecto `profetopia-pruebas`, raíz `apps/web`) |
+| Dirección | profetopia.cl *(por confirmar)* | `profetopia-pruebas.vercel.app` (Vercel: equipo JQG, proyecto `profetopia-pruebas`, raíz `apps/web`) |
 | Supabase | *por crear* | *por crear* (con seed) |
 | Repo | github.com/JorgeQG/profetopia (público), rama `main` | misma rama: cada push a `main` despliega pruebas |
 | Pagos | reales | prueba + pago simulado |
