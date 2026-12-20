@@ -162,9 +162,10 @@ Detalle: `docs/seguridad.md`.
 ## 9. Comandos
 ```bash
 pnpm dev · pnpm build · pnpm typecheck · pnpm lint · pnpm test · pnpm test:e2e
-pnpm db:start · pnpm db:reset · pnpm db:push · pnpm db:types · pnpm db:test
+pnpm db:start · pnpm db:stop · pnpm db:reset · pnpm db:test
 ```
-*(Existen desde la Fase 0.)*
+- `db:*` usan un Postgres 16 **local y desechable** (`.pgdata`, puerto 54329) con una imitación mínima de Supabase (`supabase/tests/_supabase_stub.sql`): no hay Docker en el equipo (2026-12-20). `db:test` = base nueva + migraciones + seed + `supabase/tests/*.test.sql`.
+- Las migraciones llegan al Supabase de pruebas pegándolas en su editor SQL (cuenta jorgequezadaappstore) y registrando la versión en `supabase_migrations.schema_migrations`: el conector de Supabase de Claude está en otra cuenta (ver `docs/pendientes.md`).
 
 ---
 
@@ -184,7 +185,7 @@ pnpm db:start · pnpm db:reset · pnpm db:push · pnpm db:types · pnpm db:test
 | `docs/fases.md` | qué está hecho y qué falta |
 | `docs/pendientes.md` | decisiones abiertas |
 
-**Estado:** Fase 0 terminada (2026-12-20); la siguiente es la Fase 1. Ficha y plan de fases aprobados. Monorepo con Next.js 16.5 (Turbopack, Cache Components) en verde. **Next 16 cambia APIs: antes de escribir código de la web lee `apps/web/AGENTS.md` y la guía en `node_modules/next/dist/docs/`.** El repo es **público** en GitHub (decisión del usuario, 2026-12-20): nunca subas `.env` ni datos reales.
+**Estado:** Fases 0 y 1 terminadas (2026-12-20); la siguiente es la Fase 2 (ingreso y registro por rol). Ficha y plan de fases aprobados. Monorepo con Next.js 16.5 (Turbopack, Cache Components) en verde. **Next 16 cambia APIs: antes de escribir código de la web lee `apps/web/AGENTS.md` y la guía en `node_modules/next/dist/docs/`.** El repo es **público** en GitHub (decisión del usuario, 2026-12-20): nunca subas `.env` ni datos reales.
 
 ---
 

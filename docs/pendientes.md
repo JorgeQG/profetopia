@@ -34,3 +34,7 @@
 - [ ] Reagendar sin costo con más de 48 h, una vez por clase.
 - [ ] Pago al profesor martes y viernes.
 - [ ] Posicionamiento 65/35.
+
+## Técnicos
+- [ ] **Conector de Supabase de Claude:** está conectado a otra cuenta (la de eatopia/coolinary) y no ve `profetopia-pruebas`. Mientras tanto, las migraciones se aplican pegándolas en el editor SQL del panel. Para automatizarlo: conectar el conector a la cuenta jorgequezadaappstore, o instalar la CLI de Supabase con su login.
+- [ ] Revisar la lista de materias (13) y si faltan niveles (ej. "pre-básica").

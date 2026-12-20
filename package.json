@@ -11,7 +11,11 @@
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
     "test": "turbo run test",
-    "test:e2e": "echo \"E2E llega en la Fase 9\""
+    "test:e2e": "echo \"E2E llega en la Fase 9\"",
+    "db:start": "node scripts/db-local.mjs start",
+    "db:stop": "node scripts/db-local.mjs stop",
+    "db:reset": "node scripts/db-local.mjs reset",
+    "db:test": "node scripts/db-local.mjs test"
   },
   "devDependencies": {
     "turbo": "^2"

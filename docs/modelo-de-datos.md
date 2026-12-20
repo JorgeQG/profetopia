@@ -51,3 +51,16 @@ subtotal_clp   = round_half_up(tier.per_learner_hour_clp × party_size × durati
 total_clp      = subtotal_clp                 (sin traslado ni extras en el núcleo)
 ```
 El resto del desglose está en `pagos.md`.
+
+## Implementación (Fase 1, 2026-12-20)
+Migración `supabase/migrations/20261220120000_core.sql`. Decisiones tomadas al escribirla (*supuesto* = revisar con el usuario):
+- **Materias y niveles** son tablas con lista cerrada y espejo en `packages/shared/src/catalog.ts` (la prueba de paridad compara código y nombre). Materias: Matemática, Lenguaje, Inglés, Historia, Ciencias Naturales, Biología, Física, Química, Filosofía, Cálculo, Álgebra, Estadística, Programación *(supuesto)*. Niveles: básica, media, PAES, universidad.
+- **Comunas:** tabla `areas` con las 52 comunas de la Región Metropolitana; la interfaz las lee de la base (sin espejo TS).
+- **Para ofrecer online, el profesor debe tener su enlace de videollamada** guardado; para "donde el profe", comuna y dirección del espacio *(supuesto)*.
+- **Certificados:** `providers.credentials_valid_until` (lo fija el equipo); vencido, el profesor sale de la búsqueda. Los documentos y su revisión llegan en la Fase 6.
+- **Materias aprobadas:** `provider_subjects`, solo escribible por el equipo; un trigger impide publicar una clase de una materia no aprobada.
+- **Acompañantes:** `claim_quote` exige al menos un alumno de la cuenta; el resto pueden ser nombres de acompañantes (`booking_learners.learner_id` nulo).
+- **NEE forzado:** si un alumno elegido tiene `needs_nee`, la reserva queda con `needs_nee` y la elegibilidad rechaza a un profesor sin esa experiencia.
+- **La cotización no guarda direcciones**: la dirección de una clase a domicilio se pide al reclamar (`claim_quote(..., p_address_line)`).
+- **Apertura:** `platform_schedule('opening_at')`; sin fila, abierto (pruebas).
+- **Permisos verificados en el Supabase real:** anon solo ejecuta `search_offerings` y los catálogos que usan los CHECK; RLS en todas las tablas.
