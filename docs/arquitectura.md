@@ -92,3 +92,10 @@ Producción no se queda muy atrás: lo aprobado sube apenas se aprueba. Si una p
 - **Ubicación:** la unidad es la comuna. Solo importa para la modalidad `at_client` (cobertura del profesor) y para mostrar dónde está el espacio del profesor en `at_provider` (comuna pública; dirección exacta desde `acknowledged`). Las clases online no tienen ubicación. *(2026-12-20, ficha aprobada)*
 - **Trabajos programados extra:** vencimiento de certificados (inhabilidades y antecedentes, 12 meses) diario → aviso al profesor 30 días antes y fuera del catálogo al vencer. *(2026-12-20, supuesto de la ficha)*
 - **Videollamada:** el profesor pega su propio enlace (Meet, Zoom). Sin integración con proveedores de video en el núcleo. *(2026-12-20, supuesto: menos piezas; se revisa si hace falta)*
+
+### Ambientes reales (2026-12-20)
+- **Pruebas:** Vercel `profetopia-pruebas` (equipo JQG) → https://profetopia-pruebas.vercel.app; Supabase `profetopia-pruebas`, ref `bcbxaydjhnfwiakeokpf`, región sa-east-1 (São Paulo, la más cercana a Chile), en la organización gratis de la cuenta jorgequezadaappstore.
+- Para liberar el cupo de 2 proyectos gratis se **pausó** (no se borró) el proyecto "jorgequezadaappstore@gmail.com's Project" (us-west-2), por decisión del usuario. Se puede reanudar hasta por 1 año.
+- La contraseña de la base la generó Supabase y no quedó guardada; si hace falta, se cambia en Project Settings → Database. Nunca va al repo (es público).
+- Al crear el proyecto se activó "RLS automático en tablas nuevas" y se dejó apagado "acceso automático de la API a tablas nuevas": los permisos se dan explícitamente en cada migración (`seguridad.md`).
+- **Producción:** sin crear. Antes de abrir: organización Pro (el plan gratis se pausa tras 7 días sin uso y no tiene respaldos).

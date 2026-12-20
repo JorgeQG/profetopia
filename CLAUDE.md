@@ -79,7 +79,7 @@ Detalle: `docs/arquitectura.md`.
 | | Producción | Pruebas |
 |---|---|---|
 | Dirección | profetopia.cl *(por confirmar)* | `profetopia-pruebas.vercel.app` (Vercel: equipo JQG, proyecto `profetopia-pruebas`, raíz `apps/web`) |
-| Supabase | *por crear* | *por crear* (con seed) |
+| Supabase | *por crear* (organización Pro antes de abrir) | `profetopia-pruebas`, ref `bcbxaydjhnfwiakeokpf`, São Paulo (sa-east-1), plan gratis, cuenta jorgequezadaappstore. RLS automático en tablas nuevas; sin acceso automático de la API a tablas nuevas |
 | Repo | github.com/JorgeQG/profetopia (público), rama `main` | misma rama: cada push a `main` despliega pruebas |
 | Pagos | reales | prueba + pago simulado |
 | `robots.txt` | abierto | cierra todo |
@@ -184,7 +184,7 @@ pnpm db:start · pnpm db:reset · pnpm db:push · pnpm db:types · pnpm db:test
 | `docs/fases.md` | qué está hecho y qué falta |
 | `docs/pendientes.md` | decisiones abiertas |
 
-**Estado:** Fase 0 en curso (2026-12-20). Ficha y plan de fases aprobados. Monorepo con Next.js 16.5 (Turbopack, Cache Components) en verde. **Next 16 cambia APIs: antes de escribir código de la web lee `apps/web/AGENTS.md` y la guía en `node_modules/next/dist/docs/`.** El repo es **público** en GitHub (decisión del usuario, 2026-12-20): nunca subas `.env` ni datos reales.
+**Estado:** Fase 0 terminada (2026-12-20); la siguiente es la Fase 1. Ficha y plan de fases aprobados. Monorepo con Next.js 16.5 (Turbopack, Cache Components) en verde. **Next 16 cambia APIs: antes de escribir código de la web lee `apps/web/AGENTS.md` y la guía en `node_modules/next/dist/docs/`.** El repo es **público** en GitHub (decisión del usuario, 2026-12-20): nunca subas `.env` ni datos reales.
 
 ---
 
