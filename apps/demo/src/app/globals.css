@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+/*
+ * Dirección "cuaderno escolar" (elegida por el usuario el 2026-12-20, solo para la demo;
+ * la marca real se decide en la Fase 3):
+ *   papel crema  → cálido, habla a apoderados, no a ingenieros
+ *   tinta azul   → el lápiz pasta: color de acción y de selección
+ *   destacador   → único acento, solo en lo que se decide (precio, palabra clave)
+ */
+:root {
+  --paper: #fbf7ee;
+  --paper-line: #e8dfcb;
+  --ink: #1f3a8a;
+  --ink-strong: #172c6b;
+  --text: #1c1b19;
+  --muted: #57534e;
+  --marker: #ffe45c;
+  --card: #fffdf8;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-line: var(--paper-line);
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-marker: var(--marker);
+  --color-card: var(--card);
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-atkinson);
+}
+
+html {
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+}
+
+body {
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+a[href],
+button,
+summary,
+label {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Motivo de identidad: el subrayado de destacador sobre lo importante. */
+.marker {
+  background-image: linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 92%, transparent 92%);
+  padding-inline: 0.1em;
+}
+
+/* Renglones de cuaderno solo en el encabezado: sitúan la marca sin ensuciar el contenido. */
+.ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    var(--paper-line) 27px,
+    var(--paper-line) 28px
+  );
+}
+
+/* Chips: radio o checkbox nativo oculto, la etiqueta es el control visible. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 0.875rem;
+  border: 1.5px solid var(--paper-line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-align: center;
+  user-select: none;
+}
+
+.chip:hover {
+  border-color: var(--ink);
+}
+
+.chip:active {
+  transform: translateY(1px);
+}
+
+.chip:has(input:checked) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.chip:has(input:focus-visible) {
+  outline: 3px solid var(--ink-strong);
+  outline-offset: 2px;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+/* Online no pide comuna. */
+form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
+  display: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink-strong);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
