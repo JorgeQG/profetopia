@@ -4,3 +4,4 @@ export * from "./platform";
 export * from "./catalog";
 export * from "./booking-state";
 export * from "./pricing";
+export * from "./registration";

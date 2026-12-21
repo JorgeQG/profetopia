@@ -1,17 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Atkinson_Hyperlegible, Fraunces } from "next/font/google";
 import { APP_NAME } from "@profetopia/shared";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+// Fraunces: serif cálida de libro de texto para la marca y los títulos.
+// Atkinson Hyperlegible: diseñada para baja visión; la leen apoderados de todas las edades.
+const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], weight: ["600", "700"] });
+const atkinson = Atkinson_Hyperlegible({ variable: "--font-atkinson", subsets: ["latin"], weight: ["400", "700"] });
+
+const testMode = process.env.ENABLE_TEST_MODE === "true";
 
 export const metadata: Metadata = {
-  title: `${APP_NAME} — Clases particulares con profesores titulados`,
-  description:
-    "Clases particulares y preuniversitario con profesores titulados, online o presenciales.",
+  title: { default: `${APP_NAME}: clases particulares con profesores titulados`, template: `%s · ${APP_NAME}` },
+  description: "Clases particulares y preuniversitario con profesores titulados, online o presenciales.",
+  robots: testMode ? { index: false, follow: false } : undefined,
 };
 
 export const viewport: Viewport = {
@@ -19,12 +22,24 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  themeColor: "#f7f2e7",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-CL" className={`${geistSans.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="es-CL" className={`${fraunces.variable} ${atkinson.variable} antialiased`}>
+      <body className="flex min-h-dvh flex-col">
+        {testMode && (
+          <p className="bg-ink-strong px-5 py-1.5 text-center text-sm text-white">
+            Ambiente de pruebas: profesores, alumnos y precios ficticios. Nada se cobra.
+          </p>
+        )}
+        <SiteHeader />
+        <div className="flex-1">{children}</div>
+        <footer className="border-t border-paper-line px-5 py-6 text-sm text-muted">
+          <div className="mx-auto max-w-3xl">Profetopía · clases particulares y preuniversitario con profesores titulados.</div>
+        </footer>
+      </body>
     </html>
   );
 }

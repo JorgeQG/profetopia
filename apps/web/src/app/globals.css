@@ -1,14 +1,44 @@
 @import "tailwindcss";
 
+/*
+ * Dirección visual (2026-12-21, elegida por el usuario): "cuaderno escolar, moderno".
+ *   papel crema    → cálido, le habla a apoderados; el fondo es la mesa, el cuaderno es el objeto
+ *   tinta azul     → el lápiz pasta: color de acción y de selección
+ *   destacador     → único acento, solo en lo que se decide (precio, palabra clave)
+ *   margen rojo    → solo dentro del cuaderno, como en uno de verdad
+ * Moderno = mucho aire, tipografía grande, radios suaves y una sola sombra: la del cuaderno.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f7f2e7;
+  --paper-line: #e6dcc6;
+  --sheet: #fffdf8;
+  --rule: #d9e2f2;
+  --margin: #e8a0a0;
+  --ink: #1f3a8a;
+  --ink-strong: #172c6b;
+  --text: #1c1b19;
+  --muted: #57534e;
+  --edge: #8f846e;
+  --marker: #ffe45c;
+  --danger: #9f1d1d;
+  --ok: #166534;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-paper: var(--paper);
+  --color-paper-line: var(--paper-line);
+  --color-sheet: var(--sheet);
+  --color-card: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-edge: var(--edge);
+  --color-marker: var(--marker);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-atkinson);
 }
 
 /* Móvil primero (docs/convenciones.md): la página no se mueve de lado, no rebota, no se acerca. */
@@ -20,8 +50,8 @@ html {
 
 body {
   overflow-x: clip;
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--paper);
+  color: var(--text);
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
@@ -29,4 +59,294 @@ body {
   html {
     overscroll-behavior-x: none;
   }
+}
+
+a[href],
+button,
+summary,
+label:has(input),
+[role="tab"] {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink-strong);
+  outline-offset: 2px;
+}
+
+/* Motivo de identidad: el subrayado de destacador sobre lo importante. */
+.marker {
+  background-image: linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 92%, transparent 92%);
+  padding-inline: 0.1em;
+}
+
+/* ── Botones ───────────────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  transition: background-color 120ms, transform 120ms;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--ink-strong);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #e9eefb;
+}
+
+.btn-danger {
+  background: transparent;
+  color: var(--danger);
+  border: 1.5px solid var(--danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #fbecec;
+}
+
+/* ── Campos: título dentro del campo (docs/convenciones.md) ───────────── */
+
+.field {
+  position: relative;
+  display: block;
+  border: 1.5px solid var(--edge);
+  border-radius: 0.75rem;
+  background: var(--sheet);
+  padding: 1.35rem 0.875rem 0.5rem;
+}
+
+.field:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px #c9d4f2;
+}
+
+.field > label {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  background: transparent;
+  font-size: 1rem;
+  color: var(--text);
+  outline: none;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 6rem;
+}
+
+.field:has(:user-invalid) {
+  border-color: var(--danger);
+}
+
+/* ── Chips: radio o checkbox nativo oculto; la etiqueta es el control ─── */
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  padding: 0.5rem 0.875rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 0.625rem;
+  background: var(--sheet);
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-align: center;
+  user-select: none;
+}
+
+.chip:hover {
+  border-color: var(--ink);
+  background: #f3f5fc;
+}
+
+.chip:active {
+  transform: translateY(1px);
+}
+
+/* Seleccionado: color y además un ticket, para no depender solo del color. */
+.chip:has(input:checked) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.chip:has(input:checked)::before {
+  content: "✓";
+  font-weight: 700;
+}
+
+.chip:has(input:focus-visible) {
+  outline: 3px solid var(--ink-strong);
+  outline-offset: 2px;
+}
+
+.chip:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+/* Online no pide comuna. */
+form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
+  display: none;
+}
+
+/* ── El cuaderno ───────────────────────────────────────────────────────── */
+
+.notebook {
+  position: relative;
+  padding-top: 22px;
+}
+
+/* Espiral: anillos sobre el borde superior. */
+.notebook::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  top: 4px;
+  left: 18px;
+  right: 18px;
+  height: 30px;
+  background-image: radial-gradient(circle at 50% 30%, #6b7280 0 5px, transparent 5.5px),
+    linear-gradient(to bottom, transparent 0 12px, transparent 12px);
+  background-size: 26px 30px;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+
+.notebook-stack {
+  display: grid;
+  perspective: 1600px;
+}
+
+.sheet {
+  grid-area: 1 / 1;
+  position: relative;
+  border-radius: 0.875rem;
+  background-color: var(--sheet);
+  /* Renglones cada 32 px y margen rojo: el cuaderno real, solo aquí adentro. */
+  background-image: linear-gradient(to right, transparent 34px, var(--margin) 34px, var(--margin) 36px, transparent 36px),
+    repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
+  background-position: 0 56px;
+  box-shadow:
+    0 1px 0 var(--paper-line),
+    0 18px 40px -24px rgb(31 58 138 / 0.35);
+  padding: 2.25rem 1.25rem 1.5rem 3.25rem;
+  transform-origin: top center;
+  backface-visibility: hidden;
+  transition:
+    transform 700ms cubic-bezier(0.4, 0.1, 0.2, 1),
+    opacity 700ms ease,
+    visibility 0s linear 0s;
+}
+
+.sheet[data-state="current"] {
+  z-index: 2;
+}
+
+.sheet[data-state="future"] {
+  z-index: 1;
+  visibility: hidden;
+}
+
+/* La hoja ya leída se da vuelta hacia arriba, sobre la espiral, y desaparece. */
+.sheet[data-state="past"] {
+  z-index: 3;
+  transform: rotateX(178deg);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 700ms cubic-bezier(0.4, 0.1, 0.2, 1),
+    opacity 700ms ease-in,
+    visibility 0s linear 700ms;
+}
+
+/* Páginas del cuaderno debajo de la hoja actual: dan el grosor del papel. */
+.notebook-stack::after {
+  content: "";
+  grid-area: 1 / 1;
+  align-self: end;
+  height: 12px;
+  margin: 0 6px -6px;
+  border-radius: 0 0 0.875rem 0.875rem;
+  background: #efe7d4;
+  z-index: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  .sheet,
+  .sheet[data-state="past"] {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* La nota NEE aparece solo si se marca NEE. */
+.nee-toggle:not(:has(input[name="needsNee"]:checked)) .nee-notes {
+  display: none;
+}
+
+/* El botón de "Elegir archivo" muestra el foco del input de archivo que lleva al lado. */
+label.btn:has(+ input[type="file"]:focus-visible) {
+  outline: 3px solid var(--ink-strong);
+  outline-offset: 2px;
+}
+
+/* Postulación: la comuna solo se pide si hay alguna modalidad presencial. */
+form:not(:has(input[name="modalities"][value="at_client"]:checked)):not(
+    :has(input[name="modalities"][value="at_provider"]:checked)
+  )
+  .solo-presencial-profe {
+  display: none;
 }

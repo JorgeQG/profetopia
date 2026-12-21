@@ -38,6 +38,15 @@ import {
   QUOTE_TTL_DAYS,
   VAT_BP,
 } from "./pricing";
+import {
+  ADMIN_PERMISSIONS,
+  CL_MOBILE_REGEX,
+  CREDENTIAL_VALIDITY_MAX_MONTHS,
+  CREDENTIAL_VALIDITY_MIN_MONTHS,
+  PROVIDER_BIO_MIN_CHARS,
+  PROVIDER_DOCUMENT_KINDS,
+  VERIFICATION_STATUSES,
+} from "./registration";
 
 const MIGRATIONS_DIR = process.env.MIGRATIONS_DIR ?? join(import.meta.dirname, "../../../supabase/migrations");
 
@@ -163,5 +172,33 @@ describe("catálogos cerrados", () => {
 
   it("niveles (código y nombre)", () => {
     expect(catalogRows("levels")).toEqual(LEVELS.map(({ code, name }) => ({ code, name })));
+  });
+});
+
+describe("registro y verificación", () => {
+  it("documentos del profesor", () => {
+    expect(quotedList(lastFunctionBody("provider_document_kinds"))).toEqual([...PROVIDER_DOCUMENT_KINDS]);
+  });
+
+  it("estados de verificación", () => {
+    const m = sql.match(/verification_status in \(([^)]*)\)\)/);
+    expect(m && quotedList(m[1]!)).toEqual([...VERIFICATION_STATUSES]);
+  });
+
+  it("permisos del equipo", () => {
+    const m = sql.match(/permission in \(([^)]*)\)\)/);
+    expect(m && quotedList(m[1]!)).toEqual([...ADMIN_PERMISSIONS]);
+  });
+
+  it("celular chileno", () => {
+    const m = sql.match(/phone ~ '([^']+)'/);
+    expect(m?.[1]).toBe(CL_MOBILE_REGEX.source);
+  });
+
+  it("vigencia de certificados y largo de la presentación", () => {
+    const body = lastFunctionBody("admin_review_provider");
+    const m = body.match(/p_valid_months not between (\d+) and (\d+)/);
+    expect([Number(m?.[1]), Number(m?.[2])]).toEqual([CREDENTIAL_VALIDITY_MIN_MONTHS, CREDENTIAL_VALIDITY_MAX_MONTHS]);
+    expect(lastFunctionBody("submit_provider_application")).toContain(`< ${PROVIDER_BIO_MIN_CHARS}`);
   });
 });

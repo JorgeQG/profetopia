@@ -133,10 +133,11 @@ begin
   from pg_proc p join pg_namespace s on s.oid = p.pronamespace
   where s.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute');
   perform tests.check('authenticated ejecuta solo lo abierto a propósito',
-    auth_fns = array['acknowledge_booking', 'allowed_durations', 'auth_role', 'claim_quote', 'current_provider_id',
+    auth_fns = array['acknowledge_booking', 'admin_can', 'admin_review_provider', 'allowed_durations', 'auth_role',
+                     'become_provider', 'claim_quote', 'current_provider_id',
                      'get_booking_learners', 'get_booking_meeting_info', 'is_admin', 'is_system_context',
-                     'is_trusted_writer', 'modality_codes', 'party_size_limit', 'provider_feature_codes',
-                     'search_offerings']);
+                     'is_trusted_writer', 'modality_codes', 'party_size_limit', 'provider_document_kinds',
+                     'provider_feature_codes', 'search_offerings', 'submit_provider_application']);
 
   select count(*) into n from pg_class c join pg_namespace s on s.oid = c.relnamespace
   where s.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity;
