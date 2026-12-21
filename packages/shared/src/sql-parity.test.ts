@@ -35,6 +35,9 @@ import {
   LAUNCH_PROGRAM_MONTHS,
   LISTING_WEIGHT_COMMISSION,
   LISTING_WEIGHT_RATING,
+  NO_REVIEWS_RATING,
+  RATING_CEILING,
+  RATING_FLOOR,
   QUOTE_TTL_DAYS,
   VAT_BP,
 } from "./pricing";
@@ -148,6 +151,12 @@ describe("constantes", () => {
   it("pesos del posicionamiento", () => {
     const weights = [...lastFunctionBody("listing_score").matchAll(/(0\.\d+)\s*\*/g)].map((m) => Number(m[1]));
     expect(weights).toEqual([LISTING_WEIGHT_RATING, LISTING_WEIGHT_COMMISSION]);
+    const m = lastFunctionBody("listing_score").match(/else ([\d.]+) end\) - ([\d.]+)\) \/ ([\d.]+)\)/);
+    expect(m && [Number(m[1]), Number(m[2]), Number(m[3])]).toEqual([
+      NO_REVIEWS_RATING,
+      RATING_FLOOR,
+      RATING_CEILING - RATING_FLOOR,
+    ]);
   });
 });
 

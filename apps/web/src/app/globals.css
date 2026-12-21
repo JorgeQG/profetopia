@@ -803,6 +803,50 @@ form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
   overflow: hidden;
 }
 
+/* ── Nota de prueba corregida (components/grade-mark.tsx) ─────────────── */
+
+.grade-mark {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Lápiz pasta: azul si aprueba, rojo si no. */
+.grade-pass {
+  color: #1d3fae;
+}
+
+.grade-fail {
+  color: #c0262d;
+}
+
+.grade-mark svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.grade-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.9;
+}
+
+.grade-number {
+  position: relative;
+  font-family: var(--font-caveat), cursive;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
 /* ── Del cuaderno a los resultados (React <ViewTransition>) ────────────── */
 
 ::view-transition-group(.morph) {

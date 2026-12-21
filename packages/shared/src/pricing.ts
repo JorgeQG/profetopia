@@ -40,11 +40,16 @@ export const LAUNCH_PROGRAM_MONTHS = 3;
 /** Pesos del posicionamiento: calificación y puja de comisión. */
 export const LISTING_WEIGHT_RATING = 0.65;
 export const LISTING_WEIGHT_COMMISSION = 0.35;
-/** La nota se normaliza sobre 3,0–5,0: las notas reales viven ahí. */
-export const RATING_FLOOR = 3;
-export const RATING_CEILING = 5;
-/** Un profesor sin reseñas cuenta como 4,0, para no quedar sepultado. */
-export const NO_REVIEWS_RATING = 4;
+/** Escala de notas chilena (pedido del usuario, 2026-12-22): de 1,0 a 7,0, con un decimal. */
+export const RATING_MIN = 1;
+export const RATING_MAX = 7;
+/** Desde 4,0 la nota es azul (aprobada); bajo 4,0, roja. */
+export const PASSING_RATING = 4;
+/** La nota se normaliza sobre 4,0–7,0: las notas reales viven ahí. */
+export const RATING_FLOOR = 4;
+export const RATING_CEILING = 7;
+/** Un profesor sin reseñas cuenta como 5,5, para no quedar sepultado. */
+export const NO_REVIEWS_RATING = 5.5;
 
 function assertNonNegativeInt(value: number, name: string): void {
   if (!Number.isSafeInteger(value) || value < 0) {
@@ -174,4 +179,19 @@ export function blockedRange(
 export function ackDeadline(paidAt: Date, startsAt: Date): Date {
   const window = new Date(paidAt.getTime() + ACK_WINDOW_HOURS * 3_600_000);
   return window < startsAt ? window : startsAt;
+}
+
+/** Nota redondeada a un decimal (mitad hacia arriba), como en el colegio. */
+export function roundRating(avg: number): number {
+  return Math.round(avg * 10 + 1e-9) / 10;
+}
+
+/** 6.85 → "6,9"; 7 → "7,0". */
+export function formatRating(avg: number): string {
+  return roundRating(avg).toFixed(1).replace(".", ",");
+}
+
+/** Azul si aprueba (≥ 4,0), roja si no. */
+export function ratingIsPassing(avg: number): boolean {
+  return roundRating(avg) >= PASSING_RATING;
 }

@@ -6,7 +6,9 @@ import {
   divRoundHalfUp,
   effectiveCommissionPct,
   lessonSubtotalClp,
+  formatRating,
   listingScore,
+  ratingIsPassing,
   netOfVatClp,
   priceSplit,
   tierFor,
@@ -102,11 +104,11 @@ describe("effectiveCommissionPct", () => {
 
 describe("listingScore", () => {
   it("la nota pesa más que la comisión", () => {
-    expect(listingScore(4.9, 40, 15)).toBeGreaterThan(listingScore(3.6, 40, 30));
+    expect(listingScore(6.9, 40, 15)).toBeGreaterThan(listingScore(4.9, 40, 30));
   });
 
   it("sin reseñas cuenta como 4,0", () => {
-    expect(listingScore(null, 0, 20)).toBe(listingScore(4, 10, 20));
+    expect(listingScore(null, 0, 20)).toBe(listingScore(5.5, 10, 20));
   });
 });
 
@@ -142,5 +144,18 @@ describe("máquina de estados", () => {
   it("el checkout ya ocupa la agenda", () => {
     expect(holdsCalendar("pending_payment")).toBe(true);
     expect(holdsCalendar("cancelled")).toBe(false);
+  });
+});
+
+describe("notas de 1 a 7", () => {
+  it("se muestran con un decimal y coma, redondeando mitad hacia arriba", () => {
+    expect(formatRating(6.85)).toBe("6,9");
+    expect(formatRating(7)).toBe("7,0");
+    expect(formatRating(3.95)).toBe("4,0");
+  });
+  it("aprueba desde 4,0", () => {
+    expect(ratingIsPassing(4)).toBe(true);
+    expect(ratingIsPassing(3.94)).toBe(false);
+    expect(ratingIsPassing(3.95)).toBe(true);
   });
 });

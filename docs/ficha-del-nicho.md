@@ -27,7 +27,7 @@
 ## Dinero
 - **Precio:** cada profesor fija un **valor por hora online** y otro **presencial**, con el traslado incluido en el presencial y sin cargo aparte. El valor presencial es el mismo a domicilio que en su espacio *(supuesto)*. Para el grupo pequeño hay tramos por alumno, y los paquetes y cursos tienen su propio precio total.
 - **Comisión:** "puja" como en Eatopía: el profesor elige entre 15% y 30% del valor sin IVA, y quien parte lo hace en 20%.
-- **Posicionamiento:** 65% calificación (normalizada sobre 3,0–5,0; sin reseñas cuenta 4,0) y 35% puja. *(supuesto: valor de Eatopía)*
+- **Posicionamiento:** 65% calificación (normalizada sobre 4,0–7,0 en la escala de notas 1–7; sin reseñas cuenta 5,5; ver reglas-de-negocio) y 35% puja. *(supuesto: valor de Eatopía)*
 - **Venta e impuestos:** **Profetopía vende la clase completa** al apoderado con su documento y le paga al profesor contra su boleta de honorarios.
 - **Cobro:** 100% al reservar; los paquetes y cursos también se pagan completos. Medio de pago: **Mercado Pago**.
 - **Pago al profesor:** por transferencia los martes y viernes, con la boleta aprobada por el equipo. *(supuesto: valor de Eatopía)*

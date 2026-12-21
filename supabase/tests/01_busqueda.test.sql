@@ -115,6 +115,16 @@ begin
   perform tests.check('profes en revisión tampoco',
     not exists (select 1 from public.featured_offerings(24) where provider_slug in ('constanza-lagos', 'felipe-castro')));
   perform tests.act_as_system();
+
+  -- ── Notas de 1 a 7
+  perform tests.expect_error('una nota sobre 7 no entra',
+    $q$update public.providers set rating_avg = 7.5 where slug = 'diego-munoz'$q$, 'violates check constraint');
+  perform tests.expect_error('una nota bajo 1 no entra',
+    $q$update public.providers set rating_avg = 0.9 where slug = 'diego-munoz'$q$, 'violates check constraint');
+  perform tests.check('sin reseñas cuenta como 5,5',
+    public.listing_score(null, 0, 20) = public.listing_score(5.5, 3, 20));
+  perform tests.check('un 6,9 va antes que un 4,9 aunque puje menos',
+    public.listing_score(6.9, 40, 15) > public.listing_score(4.9, 40, 30));
 end
 $$;
 

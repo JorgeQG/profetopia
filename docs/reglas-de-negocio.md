@@ -40,7 +40,8 @@ Los mismos de Eatopía (ver `CLAUDE.md` §6). La clase pasa a `in_progress` cuan
 ## Comisión y posicionamiento
 - La comisión es una puja: el profesor la elige entre 15% y 30% del neto (enteros), y parte en 20%. *(2026-12-20, ficha)*
 - Programa de lanzamiento: 7% en las primeras 3 clases pagadas, durante los primeros 3 meses del profesor. Reemplaza la tasa, no se suma. Nadie reserva antes de la apertura. *(2026-12-20, ficha)*
-- Orden de búsqueda: 65% calificación (normalizada 3,0–5,0; sin reseñas = 4,0) + 35% puja, nunca sobre la tasa efectiva. *(supuesto: valor de Eatopía)*
+- **Notas (calificaciones): escala chilena de 1,0 a 7,0, con un decimal y coma** (decidido por el usuario el 2026-12-22: así se leen las notas en Chile). Se muestran como nota de prueba corregida: lápiz azul de 4,0 a 7,0, rojo de 1,0 a 3,9, dentro de un círculo a mano (10 trazos distintos, `components/grade-mark.tsx`). Redondeo a un decimal, mitad hacia arriba (`formatRating`).
+- Orden de búsqueda: 65% calificación (normalizada 4,0–7,0; sin reseñas = 5,5) + 35% puja, nunca sobre la tasa efectiva. Es la regla anterior (3,0–5,0; 4,0 sobre 5) llevada a la escala 1–7 con la misma proporción, así que el orden no cambió (migración `20261224120000_notas`). *(supuesto: valor de Eatopía)*
 - Categorías Bronce–Platino: no están en el núcleo. *(2026-12-20, "después, si el negocio lo pide")*
 
 ## Reseñas

@@ -109,7 +109,7 @@ Detalle: `docs/reglas-de-negocio.md` y `docs/modelo-de-datos.md`.
 - Moneda **CLP**, **entero**, nunca `float`; toda cifra con sufijo `_clp`.
 - **Ningún monto se toma del cliente.** Se recalcula en el servidor y queda **congelado en la reserva**.
 - Subtotal = valor por alumno-hora de la modalidad (tramo por número de alumnos) × alumnos × duración. Sin traslado aparte. total = subtotal (impuesto incluido); neto = total ÷ (1 + IVA); comisión = tasa × neto; profesor = neto − comisión. **IVA 19% es supuesto hasta confirmar con contador** (puede ser exento → `vat_bp = 0`); el modelo y la tasa se congelan en cada reserva.
-- Comisión: puja 15–30% (enteros), parte en 20%. Programa de lanzamiento: 7% en las primeras 3 clases durante los primeros 3 meses del profesor (reemplaza la tasa). Posicionamiento: 65% calificación (normalizada 3,0–5,0; sin reseñas = 4,0) + 35% puja, nunca sobre la tasa efectiva.
+- Comisión: puja 15–30% (enteros), parte en 20%. Programa de lanzamiento: 7% en las primeras 3 clases durante los primeros 3 meses del profesor (reemplaza la tasa). Notas de **1,0 a 7,0** con un decimal (escala chilena, 2026-12-22). Posicionamiento: 65% calificación (normalizada 4,0–7,0; sin reseñas = 5,5) + 35% puja, nunca sobre la tasa efectiva.
 
 **Reservas.**
 - Franjas que no se superponen, más el margen de traslado del profesor en las clases a domicilio, asegurado por una restricción `EXCLUDE` sobre `blocked_range` desde `pending_payment`.

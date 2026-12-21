@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { LEVELS, MODALITY_LABELS, SUBJECTS, formatClp, type Modality } from "@profetopia/shared";
+import { GradeMark } from "@/components/grade-mark";
 import { ProviderAvatar } from "@/components/provider-avatar";
 import { SearchNotebook } from "@/components/search-notebook";
 import { featuredOfferings, listAreas } from "@/lib/search";
@@ -329,10 +330,8 @@ async function Featured() {
                 </span>
                 {o.nee_experience && <span className="text-sm font-bold text-ink">Experiencia NEE</span>}
               </span>
-              <span className="mt-2 text-sm text-muted">
-                {o.rating_count > 0 && o.rating_avg !== null
-                  ? `Nota ${String(o.rating_avg).replace(".", ",")} (${o.rating_count} reseñas de prueba)`
-                  : "Profe nuevo, sin reseñas"}
+              <span className="mt-3 flex min-h-12 items-center">
+                <GradeMark value={o.rating_avg === null ? null : Number(o.rating_avg)} count={o.rating_count} seedKey={o.provider_slug} />
               </span>
             </Link>
           </li>

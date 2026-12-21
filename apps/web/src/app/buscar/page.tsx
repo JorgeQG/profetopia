@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ViewTransition } from "react";
 import { LEVELS, MODALITY_LABELS, SUBJECTS, formatClp } from "@profetopia/shared";
+import { GradeMark } from "@/components/grade-mark";
 import { ProviderAvatar } from "@/components/provider-avatar";
 import { listAreas, searchOfferings, type SearchResult } from "@/lib/search";
 import { parseSearch, upcomingDays, type SearchInput } from "@/lib/search-params";
@@ -120,10 +121,8 @@ function Results({
                 <li>Clases en {areaName.get(r.home_area_code) ?? r.home_area_code}</li>
               )}
               {r.nee_experience && <li className="font-bold text-ink">Experiencia en NEE</li>}
-              <li>
-                {r.rating_count > 0 && r.rating_avg !== null
-                  ? `Nota ${String(r.rating_avg).replace(".", ",")} (${r.rating_count} reseñas de prueba)`
-                  : "Profe nuevo, sin reseñas"}
+              <li className="flex w-full items-center pt-1">
+                <GradeMark value={r.rating_avg === null ? null : Number(r.rating_avg)} count={r.rating_count} seedKey={r.provider_slug} />
               </li>
             </ul>
           </li>
