@@ -284,7 +284,6 @@ form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
   position: relative;
   perspective: 1400px;
   perspective-origin: 50% 0%;
-  transition: height 450ms cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
 /* Grosor del cuaderno: hojas que quedan debajo. */
@@ -301,7 +300,7 @@ form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
 
 .notebook-stack > .sheet {
   position: absolute;
-  inset: 0 0 auto;
+  inset: 0;
   transform-origin: 50% 0;
   transform-style: preserve-3d;
   will-change: transform;
@@ -335,6 +334,17 @@ form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
 
 .sheet-front {
   backface-visibility: hidden;
+}
+
+.notebook-stack > .sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+.notebook-stack > .sheet > .sheet-front {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Brillo que recorre la hoja mientras se curva. */
@@ -502,7 +512,7 @@ form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
 
 .margin-note {
   font-family: var(--font-caveat), cursive;
-  font-size: 1.45rem;
+  font-size: 1.3rem;
   line-height: 1.1;
   color: var(--ink);
   transform: rotate(-2deg);
@@ -521,42 +531,276 @@ form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
   }
 }
 
-/* ── Pestañas de separador ─────────────────────────────────────────────── */
+/* ── Controles compactos del cuaderno (components/pickers.tsx) ─────────── */
 
-.notebook-tabs {
-  position: relative;
-  z-index: 1;
+/* Fila deslizable: una línea, con aire arriba y abajo para el trazo de tinta. */
+.hscroll {
   display: flex;
-  gap: 6px;
-  padding: 0 14px;
-  margin-top: 6px;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding: 10px 12px;
+  margin-inline: -12px;
+  mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 28px), transparent 100%);
 }
 
-.notebook-tab {
+.hscroll::-webkit-scrollbar {
+  display: none;
+}
+
+.hscroll > .chip {
+  scroll-snap-align: center;
+}
+
+/* Selector segmentado. */
+.seg {
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  border: 1.5px solid var(--edge);
+  border-radius: 0.875rem;
+  background: var(--sheet);
+}
+
+.seg-item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
-  padding: 14px 14px 8px;
-  border-radius: 0 0 0.75rem 0.75rem;
-  font-weight: 700;
+  padding: 0.25rem 0.35rem;
+  border-radius: 0.625rem;
+  text-align: center;
   font-size: 0.9rem;
+  line-height: 1.15;
+  color: var(--text);
+  user-select: none;
+}
+
+.seg-item:hover {
+  background: #f3f5fc;
+}
+
+.seg-item input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.seg-item:has(input:checked) {
+  background: #eef2fd;
   color: var(--ink-strong);
-  background: #dfe6f8;
+  font-weight: 700;
+}
+
+.seg-item:has(input:focus-visible) {
+  outline: 3px solid var(--ink-strong);
+  outline-offset: 1px;
+}
+
+.seg-item .ink-loop {
+  inset: -3px -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 6px);
+}
+
+.seg-item:has(input:checked) .ink-loop {
+  opacity: 1;
+}
+
+.seg-item:has(input:checked) .ink-loop path {
+  animation: ink-draw 480ms cubic-bezier(0.6, 0.1, 0.3, 1) forwards;
+}
+
+/* Contador − n +. */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 0.875rem;
+  background: var(--sheet);
+  padding: 3px;
+}
+
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.625rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.stepper button:hover:not(:disabled) {
+  background: #eef2fd;
+}
+
+/* Interruptor. */
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 48px;
+}
+
+.toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.toggle-track {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1.5px solid var(--edge);
+  background: var(--sheet);
+  transition: background-color 200ms;
+}
+
+.toggle-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 21px;
+  height: 21px;
+  border-radius: 999px;
+  background: var(--edge);
   transition: transform 200ms, background-color 200ms;
 }
 
-.notebook-tab:nth-child(2) {
-  background: #fde9a8;
+.toggle:has(input:checked) .toggle-track {
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
-.notebook-tab:nth-child(3) {
-  background: #f6d2cf;
+.toggle:has(input:checked) .toggle-track::after {
+  transform: translateX(22px);
+  background: #fff;
 }
 
-.notebook-tab[aria-current="step"] {
-  transform: translateY(5px);
+.toggle:has(input:focus-visible) .toggle-track {
+  outline: 3px solid var(--ink-strong);
+  outline-offset: 2px;
 }
 
-.notebook-tab:disabled {
-  opacity: 0.45;
+/* Botón que abre la lista de comunas. */
+.picker-btn {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.875rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 0.875rem;
+  background: var(--sheet);
+  font-weight: 700;
+  color: var(--text);
+  text-align: left;
+}
+
+.picker-btn:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.picker-btn:disabled {
+  font-weight: 400;
+  color: var(--muted);
+  border-style: dashed;
+  opacity: 1;
+}
+
+.area-dialog {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 32rem;
+  max-height: 80dvh;
+  padding: 1.25rem;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--sheet);
+  color: var(--text);
+}
+
+.area-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: sheet-up 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.area-dialog::backdrop {
+  background: rgb(23 44 107 / 0.35);
+}
+
+@media (min-width: 640px) {
+  .area-dialog {
+    margin: auto;
+    border-radius: 1.25rem;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+.area-option {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--paper-line);
+}
+
+.area-option[hidden] {
+  display: none;
+}
+
+.area-option:hover {
+  background: #f3f5fc;
+}
+
+.area-option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.area-option:has(input:checked) {
+  font-weight: 700;
+  color: var(--ink-strong);
+}
+
+.area-option:has(input:checked)::after {
+  content: "✓";
+  margin-left: auto;
+  color: var(--ink);
+}
+
+.area-option:has(input:focus-visible) {
+  outline: 3px solid var(--ink-strong);
+  outline-offset: -3px;
+}
+
+/* Notas del margen: franja de alto fijo, para que no empujen la hoja. */
+.notes-strip {
+  height: 4.4rem;
+  overflow: hidden;
 }
 
 /* ── Del cuaderno a los resultados (React <ViewTransition>) ────────────── */
