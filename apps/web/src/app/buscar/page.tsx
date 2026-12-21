@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ViewTransition } from "react";
 import { LEVELS, MODALITY_LABELS, SUBJECTS, formatClp } from "@profetopia/shared";
+import { ProviderAvatar } from "@/components/provider-avatar";
 import { listAreas, searchOfferings, type SearchResult } from "@/lib/search";
 import { parseSearch, upcomingDays, type SearchInput } from "@/lib/search-params";
 
@@ -100,9 +101,12 @@ function Results({
         {results.map((r) => (
           <li key={r.offering_id} className="rounded-2xl border border-paper-line bg-sheet p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-display text-2xl font-bold text-ink-strong">{r.provider_name}</p>
-                <p className="mt-0.5 text-text">{r.title}</p>
+              <div className="flex min-w-0 items-center gap-3">
+                <ProviderAvatar name={r.provider_name} photoPath={r.photo_path} size={64} />
+                <div className="min-w-0">
+                  <p className="font-display text-2xl leading-tight font-bold text-ink-strong">{r.provider_name}</p>
+                  <p className="mt-0.5 text-text">{r.title}</p>
+                </div>
               </div>
               <p className="text-right">
                 <span className="marker text-2xl font-bold text-text">{formatClp(r.subtotal_clp)}</span>

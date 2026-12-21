@@ -59,6 +59,7 @@ async function Apply() {
         homeAreaCode: provider.home_area_code,
         nee: provider.features.includes("nee"),
         documents,
+        photoPath: provider.photo_path,
       }}
     />
   );

@@ -19,6 +19,7 @@ export interface SearchResult {
   subtotal_clp: number;
   rating_avg: number | null;
   rating_count: number;
+  photo_path: string | null;
 }
 
 /** Sin sesión (anon): la búsqueda y los catálogos son públicos y no dependen de quién mira. */
@@ -64,6 +65,7 @@ export interface FeaturedOffering {
   nee_experience: boolean;
   rating_avg: number | null;
   rating_count: number;
+  photo_path: string | null;
 }
 
 /** Clases que hoy pueden aparecer en una búsqueda (featured_offerings, pública). */

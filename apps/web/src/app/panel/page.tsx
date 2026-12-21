@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { LEVELS, MODALITY_LABELS, SUBJECTS, VERIFICATION_LABELS, type Modality } from "@profetopia/shared";
+import { PhotoUpload } from "@/components/photo-upload";
 import { requireRole } from "@/lib/auth";
 import { dateCl, getOwnProvider } from "@/lib/provider";
 import { createClient } from "@/lib/supabase/server";
@@ -40,6 +41,9 @@ async function Panel() {
     <>
       <p className="text-sm font-bold text-muted">Estado: {VERIFICATION_LABELS[s]}</p>
       <h1 className="mt-1 font-display text-4xl font-bold text-ink-strong">Hola, {firstName}</h1>
+      <div className="mt-5 rounded-2xl border border-paper-line bg-sheet p-4">
+        <PhotoUpload providerId={provider.id} name={provider.display_name} currentPath={provider.photo_path} />
+      </div>
 
       {s === "unsubmitted" && (
         <StatusCard tone="ink" title="Completa tu postulación">

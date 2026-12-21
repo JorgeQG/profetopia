@@ -6,6 +6,18 @@ import { PROVIDER_DOCUMENT_KINDS, providerProfileSchema, type ProviderDocumentKi
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
+/** La foto ya está en el bucket público (la subió el navegador); aquí se guarda su ruta. */
+export async function setProviderPhoto(path: string): Promise<{ error?: string }> {
+  const user = await requireRole("provider", "/panel");
+  const supabase = await createClient();
+  // El CHECK de la base exige que la ruta esté en la carpeta del propio profesor.
+  const { error } = await supabase.from("providers").update({ photo_path: path }).eq("profile_id", user.id);
+  if (error) return { error: "No pudimos guardar la foto. Vuelve a intentar." };
+  revalidatePath("/panel");
+  revalidatePath("/");
+  return {};
+}
+
 export interface ApplicationState {
   errors?: string[];
 }

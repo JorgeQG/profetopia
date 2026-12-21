@@ -14,6 +14,7 @@ import { ChipGroup } from "./chips";
 import { DocumentUpload } from "./document-upload";
 import { Field, TextArea } from "./field";
 import { Notebook } from "./notebook";
+import { PhotoUpload } from "./photo-upload";
 
 export interface ApplicationDefaults {
   providerId: string;
@@ -26,6 +27,7 @@ export interface ApplicationDefaults {
   homeAreaCode: string | null;
   nee: boolean;
   documents: Partial<Record<ProviderDocumentKind, string>>;
+  photoPath: string | null;
 }
 
 const initial: ApplicationState = {};
@@ -54,6 +56,7 @@ export function ApplicationNotebook({
             hint: "Así te presentamos a los apoderados.",
             content: (
               <>
+                <PhotoUpload providerId={defaults.providerId} name={defaults.displayName} currentPath={defaults.photoPath} />
                 <Field label="Nombre que verán los apoderados" name="displayName" defaultValue={defaults.displayName} minLength={3} maxLength={60} required />
                 <Field
                   label="Título profesional"

@@ -164,6 +164,22 @@ begin
   perform tests.expect_error('un admin sin el permiso no verifica',
     format($q$select public.admin_review_provider(%L, 'verify', '{ingles}', 12)$q$, felipe), 'No tienes permiso');
   perform tests.check('y no ve documentos', (select count(*) from public.provider_documents) = 0);
+
+  -- ── Foto del profesor (carpeta propia, bucket público)
+  perform tests.act_as(camila_user);
+  insert into storage.objects (bucket_id, name) values ('provider-photos', camila || '/foto.webp');
+  update public.providers set photo_path = camila || '/foto.webp' where id = camila;
+  perform tests.check('la profesora guarda la ruta de su foto',
+    (select photo_path from public.providers where id = camila) = camila || '/foto.webp');
+  perform tests.expect_error('no apunta su foto a la carpeta de otro',
+    format($q$update public.providers set photo_path = %L where id = %L$q$, felipe || '/x.webp', camila),
+    'violates check constraint');
+  perform tests.expect_error('no sube fotos a la carpeta de otro',
+    format($q$insert into storage.objects (bucket_id, name) values ('provider-photos', %L)$q$, felipe || '/x.webp'),
+    'row-level security');
+  perform tests.act_as(null);
+  perform tests.check('la búsqueda pública entrega la ruta de la foto',
+    (select photo_path from public.featured_offerings(24) where provider_slug = 'isidora-reyes') is null);
 end
 $$;
 

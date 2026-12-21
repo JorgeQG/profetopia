@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { LEVELS, MODALITY_LABELS, SUBJECTS, formatClp, type Modality } from "@profetopia/shared";
+import { ProviderAvatar } from "@/components/provider-avatar";
 import { SearchNotebook } from "@/components/search-notebook";
 import { featuredOfferings, listAreas } from "@/lib/search";
 import { parseSearch, upcomingDays } from "@/lib/search-params";
@@ -306,9 +307,16 @@ async function Featured() {
               href={{ pathname: "/", query: { materia: o.subject_code, nivel: level, modalidad: mode }, hash: "buscar" }}
               className="flex h-full flex-col rounded-2xl border border-paper-line bg-sheet p-5 transition-colors hover:border-ink"
             >
-              <span className="text-sm font-bold text-muted">{subjectName.get(o.subject_code) ?? o.subject_code}</span>
-              <span className="mt-1 font-display text-xl leading-snug font-bold text-ink-strong">{o.title}</span>
-              <span className="mt-1 text-text">{o.provider_name}</span>
+              <span className="flex items-center gap-3">
+                <ProviderAvatar name={o.provider_name} photoPath={o.photo_path} size={60} />
+                <span className="min-w-0">
+                  <span className="block font-bold text-text">{o.provider_name}</span>
+                  <span className="block text-sm font-bold text-muted">
+                    {subjectName.get(o.subject_code) ?? o.subject_code}
+                  </span>
+                </span>
+              </span>
+              <span className="mt-3 font-display text-xl leading-snug font-bold text-ink-strong">{o.title}</span>
               <span className="mt-1 text-sm text-muted">
                 {o.levels.map((l) => levelName.get(l) ?? l).join(", ")} ·{" "}
                 {o.modalities.map((m) => MODALITY_LABELS[m as Modality] ?? m).join(", ")}
