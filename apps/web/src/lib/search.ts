@@ -51,3 +51,26 @@ export async function searchOfferings(input: SearchInput): Promise<SearchResult[
   if (error) throw new Error(`search_offerings: ${error.message}`);
   return data as SearchResult[];
 }
+
+export interface FeaturedOffering {
+  offering_id: string;
+  provider_slug: string;
+  provider_name: string;
+  title: string;
+  subject_code: string;
+  levels: string[];
+  modalities: string[];
+  from_per_hour_clp: number;
+  nee_experience: boolean;
+  rating_avg: number | null;
+  rating_count: number;
+}
+
+/** Clases que hoy pueden aparecer en una búsqueda (featured_offerings, pública). */
+export async function featuredOfferings(limit = 6): Promise<FeaturedOffering[]> {
+  "use cache";
+  cacheLife("minutes");
+  const { data, error } = await anonClient().rpc("featured_offerings", { p_limit: limit });
+  if (error) throw new Error(`featured_offerings: ${error.message}`);
+  return data as FeaturedOffering[];
+}

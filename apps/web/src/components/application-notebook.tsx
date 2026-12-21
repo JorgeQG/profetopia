@@ -50,6 +50,8 @@ export function ApplicationNotebook({
         pages={[
           {
             title: "Tu título",
+            tab: "Título",
+            note: (f) => String(f.get("degreeTitle") ?? "").trim() || null,
             hint: "Así te presentamos a los apoderados.",
             content: (
               <>
@@ -85,6 +87,11 @@ export function ApplicationNotebook({
           },
           {
             title: "Qué y dónde enseñas",
+            tab: "Materias",
+            note: (f) => {
+              const n = f.getAll("subjects").length;
+              return n ? `${n} ${n === 1 ? "materia" : "materias"}` : null;
+            },
             hint: "El equipo aprueba cada materia según tu título.",
             content: (
               <>
@@ -133,6 +140,7 @@ export function ApplicationNotebook({
           },
           {
             title: "Tus documentos",
+            tab: "Documentos",
             hint: "Solo los ve el equipo de Profetopía. PDF o foto, hasta 10 MB cada uno.",
             content: (
               <>

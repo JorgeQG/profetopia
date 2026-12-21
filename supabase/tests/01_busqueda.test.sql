@@ -100,6 +100,21 @@ begin
   perform tests.act_as(null);
   select count(*) into n from public.search_offerings('fisica', 'media', 'at_client', 'maipu', t, 60, 1, false);
   perform tests.check('sin tramo presencial: no aparece a domicilio', n = 0);
+
+  -- ── Destacadas del inicio: solo lo público y solo lo que se puede reservar
+  perform tests.act_as(null);
+  perform tests.check('anon ve clases destacadas', (select count(*) from public.featured_offerings(6)) = 6);
+  perform tests.check('el límite tiene techo', (select count(*) from public.featured_offerings(1000)) <= 24);
+  perform tests.check('el precio de las destacadas es el de 1 alumno, el menor entre modalidades',
+    (select from_per_hour_clp from public.featured_offerings(24) where provider_slug = 'camila-rojas') = 18000);
+  perform tests.act_as_system();
+  update public.providers set verification_status = 'suspended' where slug = 'camila-rojas';
+  perform tests.act_as(null);
+  perform tests.check('un profe suspendido no aparece en destacadas',
+    not exists (select 1 from public.featured_offerings(24) where provider_slug = 'camila-rojas'));
+  perform tests.check('profes en revisión tampoco',
+    not exists (select 1 from public.featured_offerings(24) where provider_slug in ('constanza-lagos', 'felipe-castro')));
+  perform tests.act_as_system();
 end
 $$;
 

@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { ViewTransition } from "react";
 import { LEVELS, MODALITY_LABELS, SUBJECTS, formatClp } from "@profetopia/shared";
 import { listAreas, searchOfferings, type SearchResult } from "@/lib/search";
 import { parseSearch, upcomingDays, type SearchInput } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Profesores disponibles" };
+
+// La navegación espera los resultados (sin pantalla de carga intermedia) para que el
+// cuaderno se transforme directo en el resumen: ver <ViewTransition> abajo.
+export const instant = false;
 
 export default async function SearchPage({ searchParams }: PageProps<"/buscar">) {
   await connection();
@@ -20,6 +25,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/buscar">)
 
   return (
     <main className="mx-auto max-w-3xl px-5 pt-8 pb-16">
+      <ViewTransition name="cuaderno-busqueda" share="morph" default="none">
       <section aria-label="Tu búsqueda" className="rounded-2xl border border-paper-line bg-sheet px-4 py-3">
         <p className="leading-relaxed text-text">
           <strong>{SUBJECTS.find((s) => s.code === input.subject)?.name}</strong>,{" "}
@@ -33,10 +39,13 @@ export default async function SearchPage({ searchParams }: PageProps<"/buscar">)
           Cambiar la búsqueda
         </Link>
       </section>
+      </ViewTransition>
 
-      <section aria-labelledby="resultados" className="mt-8">
-        <Results input={input} results={results} areaName={areaName} />
-      </section>
+      <ViewTransition enter="slide-up" default="none">
+        <section aria-labelledby="resultados" className="mt-8">
+          <Results input={input} results={results} areaName={areaName} />
+        </section>
+      </ViewTransition>
     </main>
   );
 }

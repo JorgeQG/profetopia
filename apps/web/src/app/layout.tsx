@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible, Fraunces } from "next/font/google";
+import { Atkinson_Hyperlegible, Caveat, Fraunces } from "next/font/google";
 import { APP_NAME } from "@profetopia/shared";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
@@ -8,6 +8,8 @@ import "./globals.css";
 // Atkinson Hyperlegible: diseñada para baja visión; la leen apoderados de todas las edades.
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], weight: ["600", "700"] });
 const atkinson = Atkinson_Hyperlegible({ variable: "--font-atkinson", subsets: ["latin"], weight: ["400", "700"] });
+// Caveat: letra a mano, solo para las notas que el cuaderno escribe en el margen.
+const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: ["600"] });
 
 const testMode = process.env.ENABLE_TEST_MODE === "true";
 
@@ -27,7 +29,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-CL" className={`${fraunces.variable} ${atkinson.variable} antialiased`}>
+    <html lang="es-CL" className={`${fraunces.variable} ${atkinson.variable} ${caveat.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
         {testMode && (
           <p className="bg-ink-strong px-5 py-1.5 text-center text-sm text-white">

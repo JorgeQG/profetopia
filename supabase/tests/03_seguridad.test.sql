@@ -127,14 +127,14 @@ begin
   from pg_proc p join pg_namespace s on s.oid = p.pronamespace
   where s.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute');
   perform tests.check('anon ejecuta solo la búsqueda y los catálogos de los CHECK',
-    anon_fns = array['allowed_durations', 'modality_codes', 'party_size_limit', 'provider_feature_codes', 'search_offerings']);
+    anon_fns = array['allowed_durations', 'featured_offerings', 'modality_codes', 'party_size_limit', 'provider_feature_codes', 'search_offerings']);
 
   select array_agg(p.proname::text order by p.proname) into auth_fns
   from pg_proc p join pg_namespace s on s.oid = p.pronamespace
   where s.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute');
   perform tests.check('authenticated ejecuta solo lo abierto a propósito',
     auth_fns = array['acknowledge_booking', 'admin_can', 'admin_review_provider', 'allowed_durations', 'auth_role',
-                     'become_provider', 'claim_quote', 'current_provider_id',
+                     'become_provider', 'claim_quote', 'current_provider_id', 'featured_offerings',
                      'get_booking_learners', 'get_booking_meeting_info', 'is_admin', 'is_system_context',
                      'is_trusted_writer', 'modality_codes', 'party_size_limit', 'provider_document_kinds',
                      'provider_feature_codes', 'search_offerings', 'submit_provider_application']);

@@ -6,6 +6,21 @@ export interface ChipOption {
   disabled?: boolean;
 }
 
+/**
+ * Trazo a mano que encierra lo elegido. Solo se ve dentro del cuaderno (globals.css:
+ * .ink-loop); pathLength=1 permite dibujarlo con stroke-dashoffset.
+ */
+export function InkLoop() {
+  return (
+    <svg className="ink-loop" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden focusable="false">
+      <path
+        pathLength={1}
+        d="M12 24 C8 9 52 3 104 4 C158 5 196 11 194 24 C192 37 146 42 96 40 C46 38 5 33 9 19 C12 10 36 6 64 6"
+      />
+    </svg>
+  );
+}
+
 /** Grupo de chips de elección única (radio) o múltiple (checkbox). Sin select nativo. */
 export function ChipGroup({
   legend,
@@ -42,6 +57,7 @@ export function ChipGroup({
               defaultChecked={isSelected(o.value)}
               disabled={o.disabled}
             />
+            <InkLoop />
             {o.label}
           </label>
         ))}

@@ -107,3 +107,13 @@ Producción no se queda muy atrás: lo aprobado sube apenas se aprueba. Si una p
 - Usa chips (radios nativos ocultos) en vez de `select` y `type=date`: cumple la convención de no usar controles nativos de fecha ni listas.
 - `noindex` por cabecera y metadatos: los profesores son ficticios.
 - Cada push a `main` despliega los dos proyectos de Vercel (pruebas y demo). Cuando la web real tenga la búsqueda (Fase 3), la demo se puede archivar.
+
+
+## Interfaz: el cuaderno (2026-12-21/22)
+
+- Dirección elegida por el usuario: **cuaderno escolar, moderno**, con la estructura de inicio de Eatopía (portada en dos columnas, clases publicadas, cómo funciona, modalidades, garantías, para profes, preguntas frecuentes). El usuario pidió que el cuaderno sea "disruptivo".
+- `components/notebook.tsx`: formulario en hojas apiladas. La hoja gira hacia la espiral con dos caras (`.sheet-back`) y proyecta sombra; lo elegido se encierra con un trazo de tinta (`InkLoop`, SVG con `pathLength=1`); lo respondido se escribe a mano en el margen (Caveat); pestañas de separador. Todo se apaga con `prefers-reduced-motion`.
+- Búsqueda → resultados con React `<ViewTransition name="cuaderno-busqueda">` (React 19.3 + Next 16): `/buscar` exporta `instant = false` y no tiene `loading.tsx`, para que la navegación espere los resultados y el cuaderno se transforme en el resumen.
+- Documentos del profesor: el navegador sube directo a Storage (Vercel limita el cuerpo a 4,5 MB) y después una Server Action registra la fila; RLS de `storage.objects` limita la carpeta.
+- El cliente de Supabase del servidor llama `connection()`: supabase-js lee la hora y, con Cache Components, eso no se puede prerenderizar.
+- Supabase de pruebas: **confirmación de correo apagada** (2026-12-22, pedido del usuario) para poder crear cuentas sin correo. En producción se vuelve a encender.

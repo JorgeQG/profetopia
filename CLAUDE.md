@@ -186,7 +186,7 @@ pnpm db:start · pnpm db:stop · pnpm db:reset · pnpm db:test
 | `docs/fases.md` | qué está hecho y qué falta |
 | `docs/pendientes.md` | decisiones abiertas |
 
-**Estado:** Fases 0 y 1 terminadas (2026-12-20); la siguiente es la Fase 2 (ingreso y registro por rol). Ficha y plan de fases aprobados. Monorepo con Next.js 16.5 (Turbopack, Cache Components) en verde. **Next 16 cambia APIs: antes de escribir código de la web lee `apps/web/AGENTS.md` y la guía en `node_modules/next/dist/docs/`.** El repo es **público** en GitHub (decisión del usuario, 2026-12-20): nunca subas `.env` ni datos reales.
+**Estado:** Fases 0 y 1 terminadas (2026-12-20); Fase 2 (ingreso y registro por rol) en curso: ingreso por correo y contraseña, cuentas de prueba en `supabase/seed.sql`, panel del equipo con verificación, e inicio completo con el cuaderno animado. Ficha y plan de fases aprobados. Monorepo con Next.js 16.5 (Turbopack, Cache Components) en verde. **Next 16 cambia APIs: antes de escribir código de la web lee `apps/web/AGENTS.md` y la guía en `node_modules/next/dist/docs/`.** El repo es **público** en GitHub (decisión del usuario, 2026-12-20): nunca subas `.env` ni datos reales.
 
 ---
 

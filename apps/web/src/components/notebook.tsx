@@ -1,44 +1,62 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 export interface NotebookPage {
   title: string;
+  /** Nombre corto de la pestaña de separador. */
+  tab: string;
   hint?: string;
   content: ReactNode;
+  /** Lo que el cuaderno anota a mano en el margen después de responder esta hoja. */
+  note?: (form: FormData) => string | null;
 }
 
+type Anim = "turn" | "return" | "under" | null;
+
 /**
- * Formulario en hojas de cuaderno: tres preguntas por hoja y, al avanzar, la hoja
- * se da vuelta hacia arriba (CSS 3D, ver .sheet en globals.css). Va dentro de un
- * <form> que pone el padre; aquí solo se navega y se valida la hoja actual.
+ * Formulario en hojas de cuaderno. Al avanzar, la hoja se despega, se curva hacia la
+ * espiral y pasa al otro lado (se ve su reverso), proyectando sombra sobre la que
+ * aparece. Lo respondido queda escrito a mano en el margen de la hoja siguiente, y
+ * las pestañas de separador llevan a cualquier hoja ya vista.
  *
- * Accesibilidad: las hojas que no se ven quedan `inert` (fuera del Tab y del lector),
- * el número de hoja se anuncia y el foco pasa al título de la hoja nueva.
- * Con prefers-reduced-motion el cambio es instantáneo.
+ * Va dentro de un <form> que pone el padre; aquí solo se navega y se valida.
+ * Accesibilidad: las hojas que no se ven quedan `inert`, el número de hoja se
+ * anuncia y el foco pasa al título de la hoja nueva. Con prefers-reduced-motion
+ * todo cambia al instante (globals.css).
  */
-export function Notebook({
-  pages,
-  submit,
-  label,
-}: {
-  pages: readonly NotebookPage[];
-  /** Botón (o botones) de la última hoja. */
-  submit: ReactNode;
-  label: string;
-}) {
+export function Notebook({ pages, submit, label }: { pages: readonly NotebookPage[]; submit: ReactNode; label: string }) {
   const [current, setCurrent] = useState(0);
+  const [visited, setVisited] = useState(0);
+  const [anims, setAnims] = useState<Record<number, Anim>>({});
+  const [reveal, setReveal] = useState<number | null>(null);
+  const [notes, setNotes] = useState<Record<number, string>>({});
   const [groupError, setGroupError] = useState<string | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const stack = useRef<HTMLDivElement>(null);
   const sheets = useRef<(HTMLDivElement | null)[]>([]);
   const headings = useRef<(HTMLHeadingElement | null)[]>([]);
   const last = pages.length - 1;
 
+  // El alto del cuaderno sigue a la hoja actual (las hojas están apiladas en absoluto).
+  useLayoutEffect(() => {
+    const sheet = sheets.current[current];
+    const box = stack.current;
+    if (!sheet || !box) return;
+    const fit = () => {
+      box.style.height = `${sheet.offsetHeight}px`;
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(sheet);
+    return () => ro.disconnect();
+  }, [current]);
+
   function validate(index: number): boolean {
     const sheet = sheets.current[index];
     if (!sheet) return true;
-    // Grupos de casillas donde hay que marcar al menos una.
     for (const group of sheet.querySelectorAll<HTMLFieldSetElement>("fieldset[data-min-one]")) {
-      if (group.disabled || group.closest("[hidden]")) continue;
+      if (group.disabled || group.offsetParent === null) continue;
       const boxes = group.querySelectorAll<HTMLInputElement>("input[type=checkbox]");
       if (boxes.length && ![...boxes].some((b) => b.checked)) {
         setGroupError(group.dataset.minOne ?? "Marca al menos una opción.");
@@ -57,15 +75,49 @@ export function Notebook({
   }
 
   function go(to: number) {
-    if (to > current && !validate(current)) return;
+    if (to === current || to < 0 || to > last) return;
+    if (to > current) {
+      for (let i = current; i < to; i++) {
+        if (!validate(i)) return;
+      }
+      const form = root.current?.closest("form");
+      if (form) {
+        const fd = new FormData(form);
+        const next: Record<number, string> = {};
+        pages.forEach((p, i) => {
+          const n = i < to ? p.note?.(fd) : null;
+          if (n) next[i] = n;
+        });
+        setNotes(next);
+      }
+      const turning: Record<number, Anim> = {};
+      for (let i = current; i < to; i++) turning[i] = "turn";
+      setAnims(turning);
+      setReveal(to);
+      setVisited((v) => Math.max(v, to));
+    } else {
+      const returning: Record<number, Anim> = {};
+      returning[to] = "return";
+      // La hoja que se tapa sigue a la vista mientras la otra baja encima.
+      returning[current] = "under";
+      setAnims(returning);
+      setReveal(null);
+    }
     setGroupError(null);
     setCurrent(to);
-    // Después del giro, el foco va al título de la hoja nueva.
-    window.setTimeout(() => headings.current[to]?.focus(), 30);
+    window.setTimeout(() => headings.current[to]?.focus({ preventScroll: true }), 40);
+    // En el teléfono, el título de la hoja nueva queda a la vista.
+    const top = root.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) root.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+
+  const earlierNotes = Object.entries(notes)
+    .filter(([i]) => Number(i) < current)
+    .map(([, n]) => n);
 
   return (
     <div
+      ref={root}
       className="notebook"
       role="group"
       aria-label={label}
@@ -81,7 +133,7 @@ export function Notebook({
       <p className="sr-only" aria-live="polite">
         Hoja {current + 1} de {pages.length}: {pages[current]!.title}
       </p>
-      <div className="notebook-stack">
+      <div ref={stack} className="notebook-stack">
         {pages.map((page, i) => {
           const state = i < current ? "past" : i === current ? "current" : "future";
           return (
@@ -92,60 +144,84 @@ export function Notebook({
               }}
               className="sheet"
               data-state={state}
+              data-anim={anims[i] ?? undefined}
+              data-reveal={reveal === i ? "true" : undefined}
               inert={state !== "current"}
               aria-hidden={state !== "current"}
+              onAnimationEnd={(e) => {
+                if (e.target === e.currentTarget) setAnims((a) => ({ ...a, [i]: null }));
+              }}
             >
-              <div className="flex items-baseline justify-between gap-3">
-                <h2
-                  ref={(el) => {
-                    headings.current[i] = el;
-                  }}
-                  tabIndex={-1}
-                  className="font-display text-2xl leading-tight font-bold text-ink-strong outline-none sm:text-3xl"
-                >
-                  {page.title}
-                </h2>
-                <span className="shrink-0 text-sm font-bold text-muted" aria-hidden>
-                  {i + 1}/{pages.length}
-                </span>
-              </div>
-              {page.hint && <p className="mt-1 text-muted">{page.hint}</p>}
-
-              <div className="mt-6 space-y-7">{page.content}</div>
-
-              {i === current && groupError && (
-                <p role="alert" className="mt-5 font-bold text-danger">
-                  {groupError}
-                </p>
-              )}
-
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                {i > 0 && (
-                  <button type="button" className="btn btn-secondary" onClick={() => go(i - 1)}>
-                    Hoja anterior
-                  </button>
+              <div className="sheet-back" aria-hidden />
+              <div className="sheet-shadow" aria-hidden />
+              <div className="sheet-front relative">
+                {i === current && earlierNotes.length > 0 && (
+                  <div className="mb-3 space-y-0.5" aria-label="Lo que respondiste">
+                    {earlierNotes.map((n, k) => (
+                      <p key={`${k}-${n}`} className={`margin-note ${k === earlierNotes.length - 1 ? "writing" : ""}`}>
+                        {n}
+                      </p>
+                    ))}
+                  </div>
                 )}
-                {i < last ? (
-                  <button type="button" className="btn btn-primary grow sm:grow-0" onClick={() => go(i + 1)}>
-                    Dar vuelta la hoja
-                  </button>
-                ) : (
-                  submit
-                )}
-              </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2
+                    ref={(el) => {
+                      headings.current[i] = el;
+                    }}
+                    tabIndex={-1}
+                    className="font-display text-2xl leading-tight font-bold text-ink-strong outline-none sm:text-3xl"
+                  >
+                    {page.title}
+                  </h2>
+                  <span className="shrink-0 font-display text-lg font-bold text-muted" aria-hidden>
+                    {i + 1}/{pages.length}
+                  </span>
+                </div>
+                {page.hint && <p className="mt-1 text-muted">{page.hint}</p>}
 
-              <ol className="mt-6 flex gap-2" aria-hidden>
-                {pages.map((p, j) => (
-                  <li
-                    key={p.title}
-                    className={`h-1.5 w-8 rounded-full ${j <= current ? "bg-ink" : "bg-paper-line"}`}
-                  />
-                ))}
-              </ol>
+                <div className="mt-6 space-y-7">{page.content}</div>
+
+                {i === current && groupError && (
+                  <p role="alert" className="mt-5 font-bold text-danger">
+                    {groupError}
+                  </p>
+                )}
+
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  {i > 0 && (
+                    <button type="button" className="btn btn-secondary" onClick={() => go(i - 1)}>
+                      Hoja anterior
+                    </button>
+                  )}
+                  {i < last ? (
+                    <button type="button" className="btn btn-primary grow sm:grow-0" onClick={() => go(i + 1)}>
+                      Dar vuelta la hoja
+                    </button>
+                  ) : (
+                    submit
+                  )}
+                </div>
+              </div>
             </div>
           );
         })}
       </div>
+
+      <nav className="notebook-tabs" aria-label="Hojas del cuaderno">
+        {pages.map((p, j) => (
+          <button
+            key={p.title}
+            type="button"
+            className="notebook-tab"
+            aria-current={j === current ? "step" : undefined}
+            disabled={j > Math.max(visited, current + 1)}
+            onClick={() => go(j)}
+          >
+            {j + 1}. {p.tab}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

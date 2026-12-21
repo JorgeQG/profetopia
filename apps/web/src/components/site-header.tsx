@@ -8,10 +8,20 @@ const PLACE_LABEL = { client: "Mi cuenta", provider: "Mi panel", admin: "Equipo"
 export function SiteHeader() {
   return (
     <header className="border-b border-paper-line">
-      <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3">
-        <Link href="/" className="font-display text-2xl font-bold text-ink-strong">
-          <span className="marker">Profetopía</span>
-        </Link>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3">
+        <div className="flex items-center gap-6">
+          <Link href="/" className="font-display text-2xl font-bold text-ink-strong">
+            <span className="marker">Profetopía</span>
+          </Link>
+          <nav aria-label="Secciones" className="hidden items-center gap-5 md:flex">
+            <Link href="/#como-funciona" className="inline-flex min-h-11 items-center text-text hover:text-ink hover:underline">
+              Cómo funciona
+            </Link>
+            <Link href="/#para-profes" className="inline-flex min-h-11 items-center text-text hover:text-ink hover:underline">
+              Para profes
+            </Link>
+          </nav>
+        </div>
         <Suspense fallback={<span className="h-11" />}>
           <SessionNav />
         </Suspense>

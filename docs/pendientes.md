@@ -38,3 +38,9 @@
 ## Técnicos
 - [ ] **Conector de Supabase de Claude:** está conectado a otra cuenta (la de eatopia/coolinary) y no ve `profetopia-pruebas`. Mientras tanto, las migraciones se aplican pegándolas en el editor SQL del panel. Para automatizarlo: conectar el conector a la cuenta jorgequezadaappstore, o instalar la CLI de Supabase con su login.
 - [ ] Revisar la lista de materias (13) y si faltan niveles (ej. "pre-básica").
+
+
+## Agregado el 2026-12-22
+- **Producción:** volver a exigir confirmación de correo y configurar un SMTP propio (Resend) antes de abrir; en pruebas quedó apagada.
+- **Ingreso con Google:** pendiente por decisión del usuario (2026-12-21); el código ya separa el ingreso en `app/actions/auth.ts`.
+- **Auditoría antislop 001:** hallazgos 1 y 2 (chips) quedaron resueltos en `apps/web`; 3–5 siguen abiertos.
