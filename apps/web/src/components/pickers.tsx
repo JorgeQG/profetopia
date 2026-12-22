@@ -55,17 +55,63 @@ export function ScrollChips({
 }
 
 /*
- * Las tres maneras de cerrar el círculo a mano. Cada palabra las usa en orden:
- * la 1.ª vez que se elige, la 1; la siguiente, la 2; luego la 3, y vuelve a la 1.
+ * Treinta círculos trazados a mano para encerrar lo elegido en el cuaderno. Cada vez que se elige
+ * una, le toca uno al azar (nunca el mismo que tenía), así no hay dos iguales seguidos.
+ * Se calculan una sola vez y de forma determinista, para que el servidor y el
+ * navegador dibujen lo mismo al cargar.
  */
-const WORD_LOOPS = [
-  // Se pasa del punto de partida y sigue un trecho por encima.
-  "M14 27 C6 12 60 3 108 5 C160 7 197 13 194 26 C191 39 140 43 92 41 C44 39 4 33 8 20 C11 11 40 6 70 6",
-  // No alcanza a cerrar: queda una abertura arriba a la izquierda.
-  "M42 5 C90 0 170 2 192 15 C204 28 165 42 100 42 C42 42 4 36 5 23 C6 16 10 12 19 9",
-  // Cierra y remata con una colita hacia afuera, arriba a la derecha.
-  "M190 14 C170 3 60 1 24 8 C2 14 2 34 40 40 C90 46 170 42 192 30 C200 22 196 12 178 6 C188 2 198 -2 206 -7",
-] as const;
+function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const LOOP_VARIANTS = 30;
+
+function wordLoop(i: number): string {
+  const rnd = seeded(i * 7919 + 101);
+  const rx = 90 + rnd() * 8;
+  const ry = 17 + rnd() * 5;
+  const tilt = (rnd() - 0.5) * 0.12;
+  const start = rnd() * Math.PI * 2;
+  // Cuánto da la vuelta: menos de 1 queda abierto, más de 1 se pasa del cierre.
+  const sweep = Math.PI * 2 * (0.93 + rnd() * 0.37);
+  const wobble = 0.03 + rnd() * 0.05;
+  const flare = 0.02 + rnd() * 0.08; // la vuelta final se abre un poco
+  const tail = i % 3 === 2; // algunos rematan con una colita hacia afuera
+  const steps = 16;
+  const pts: [number, number][] = [];
+  for (let k = 0; k <= steps; k++) {
+    const t = k / steps;
+    const ang = start + sweep * t;
+    const r = 1 + wobble * Math.sin(ang * 3 + i) + t * flare + (tail && k === steps ? 0.18 : 0);
+    const x = rx * r * Math.cos(ang);
+    const y = ry * r * Math.sin(ang);
+    pts.push([100 + x * Math.cos(tilt) - y * Math.sin(tilt), 22 + x * Math.sin(tilt) + y * Math.cos(tilt)]);
+  }
+  let d = `M${pts[0]![0].toFixed(1)} ${pts[0]![1].toFixed(1)}`;
+  for (let k = 0; k < pts.length - 1; k++) {
+    const p0 = pts[Math.max(0, k - 1)]!;
+    const p1 = pts[k]!;
+    const p2 = pts[k + 1]!;
+    const p3 = pts[Math.min(pts.length - 1, k + 2)]!;
+    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+
+const WORD_LOOPS = Array.from({ length: LOOP_VARIANTS }, (_, i) => wordLoop(i));
+
+/** Otro círculo al azar, distinto del que la palabra tenía. */
+function nextLoop(previous: number | undefined): number {
+  const n = Math.floor(Math.random() * (WORD_LOOPS.length - 1));
+  return previous === undefined || n < previous ? n : n + 1;
+}
 
 /** Renglones del cuaderno: 32 px entre líneas; la primera cae a 24 px del borde de la hoja (globals.css: .sheet). */
 const RULE_STEP = 32;
@@ -118,14 +164,17 @@ export function WrittenChoice({
   onChange?: (value: string) => void;
 }) {
   const { ref, pad } = useOnTheRules();
-  // Cuántas veces se ha elegido cada palabra: decide cuál de los 3 cierres le toca.
-  const [times, setTimes] = useState<Record<string, number>>(() => ({ [selected]: 1 }));
+  // El círculo de cada palabra y cuántas veces se ha trazado (para volver a dibujarlo).
+  // Al cargar, la elegida lleva el primero: así el servidor y el navegador coinciden.
+  const [loops, setLoops] = useState<Record<string, { loop: number; drawn: number }>>(() => ({
+    [selected]: { loop: 0, drawn: 1 },
+  }));
   return (
     <fieldset className="min-w-0">
       <legend className="font-bold text-text">{legend}</legend>
       <div ref={ref} className="written" style={{ paddingTop: pad }}>
         {options.map((o) => {
-          const n = times[o.value] ?? 0;
+          const mark = loops[o.value];
           return (
             <label key={o.value} className="written-word">
               <input
@@ -134,13 +183,15 @@ export function WrittenChoice({
                 value={o.value}
                 defaultChecked={o.value === selected}
                 onChange={() => {
-                  setTimes((t) => ({ ...t, [o.value]: (t[o.value] ?? 0) + 1 }));
+                  // El azar se saca aquí, en el evento, y no dentro de setLoops (que debe ser puro).
+                  const loop = nextLoop(mark?.loop);
+                  setLoops((all) => ({ ...all, [o.value]: { loop, drawn: (all[o.value]?.drawn ?? 0) + 1 } }));
                   onChange?.(o.value);
                 }}
               />
               {/* key: al volver a elegirla, el trazo nuevo se dibuja desde cero. */}
-              <svg key={n} className="ink-loop" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden focusable="false">
-                <path pathLength={1} d={WORD_LOOPS[Math.max(0, n - 1) % WORD_LOOPS.length]} />
+              <svg key={mark?.drawn ?? 0} className="ink-loop" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden focusable="false">
+                <path pathLength={1} d={WORD_LOOPS[mark?.loop ?? 0]} />
               </svg>
               {o.label}
             </label>
