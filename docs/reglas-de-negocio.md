@@ -10,7 +10,7 @@
 - La experiencia en NEE la declara el profesor y es un filtro de búsqueda. *(2026-12-20, ficha)* Si se le pide evidencia: *pendiente*.
 
 ## Clientes
-- Una cuenta (apoderado o alumno adulto) paga y tiene uno o más perfiles de alumno. Una clase lleva de 1 a 4 alumnos, y la cuenta que paga los nombra a todos (pueden ser de otra familia, como amigos que van juntos). *(2026-12-20, ficha)*
+- Una cuenta (apoderado o alumno adulto) paga y tiene uno o más perfiles de alumno. Una clase lleva de 1 a 5 alumnos (tope subido de 4 a 5 el 2026-12-21, pedido del usuario), y la cuenta que paga los nombra a todos (pueden ser de otra familia, como amigos que van juntos). *(2026-12-20, ficha)*
 - Sin empresas ni colegios, y sin facturas a empresa. *(2026-12-20)*
 
 ## Búsqueda y agenda

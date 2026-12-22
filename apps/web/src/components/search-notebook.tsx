@@ -11,7 +11,7 @@ import {
   SUBJECTS,
   type Modality,
 } from "@profetopia/shared";
-import { AreaPicker, ScrollChips, Segmented, Stepper, Toggle, WrittenChoice } from "./pickers";
+import { AreaPicker, ScrollChips, Toggle, WrittenChoice } from "./pickers";
 import { Notebook } from "./notebook";
 import { TIMES, type DayOption, type SearchInput } from "@/lib/search-params";
 
@@ -103,7 +103,7 @@ export function SearchNotebook({
               },
               content: (
                 <>
-                  <Segmented
+                  <WrittenChoice
                     legend="Modalidad"
                     name="modalidad"
                     selected={input.modality}
@@ -115,17 +115,18 @@ export function SearchNotebook({
                     areas={areas}
                     selected={input.area ?? "nunoa"}
                     disabled={modality === "online"}
-                    disabledText="No hace falta en clases online"
+                    disabledText="no hace falta en clases online"
                   />
-                  <Stepper
-                    label="Alumnos"
+                  <WrittenChoice
+                    legend="Alumnos"
                     name="alumnos"
-                    min={1}
-                    max={PARTY_SIZE_LIMIT}
-                    initial={input.party}
-                    unit={(n) => `${n} ${n === 1 ? "alumno" : "alumnos"}`}
+                    selected={String(input.party)}
+                    options={Array.from({ length: PARTY_SIZE_LIMIT }, (_, i) => ({
+                      value: String(i + 1),
+                      label: String(i + 1),
+                    }))}
                   />
-                  <Segmented
+                  <WrittenChoice
                     legend="Duración"
                     name="duracion"
                     selected={String(input.duration)}

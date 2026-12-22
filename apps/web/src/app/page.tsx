@@ -88,7 +88,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
             <Mode title="Donde el profe">En su espacio de clases. La dirección exacta te llega al confirmar.</Mode>
           </div>
           <p className="mt-5 text-muted">
-            También para grupos chicos: hasta 4 alumnos juntos, y el valor por alumno baja. Paquetes de clases y cursos
+            También para grupos chicos: hasta 5 alumnos juntos, y el valor por alumno baja. Paquetes de clases y cursos
             PAES con cupos: próximamente.
           </p>
         </div>
@@ -238,7 +238,7 @@ const FAQ: readonly (readonly [string, string])[] = [
   ],
   [
     "¿Pueden ir varios alumnos juntos?",
-    "Sí, hasta 4 en la misma clase. Cada profe define cuánto baja el valor por alumno cuando son más.",
+    "Sí, hasta 5 en la misma clase. Cada profe define cuánto baja el valor por alumno cuando son más.",
   ],
   [
     "¿Puedo cancelar o cambiar la hora?",

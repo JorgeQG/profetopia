@@ -125,6 +125,14 @@ begin
     public.listing_score(null, 0, 20) = public.listing_score(5.5, 3, 20));
   perform tests.check('un 6,9 va antes que un 4,9 aunque puje menos',
     public.listing_score(6.9, 40, 15) > public.listing_score(4.9, 40, 30));
+
+  -- ── Grupos de hasta 5 alumnos
+  perform tests.check('el tope de alumnos es 5', public.party_size_limit() = 5);
+  update public.offerings set max_party_size = 5 where id = '55555555-0000-4000-8000-000000000001';
+  perform tests.check('una clase acepta 5 alumnos', exists (select 1 from public.offerings
+    where id = '55555555-0000-4000-8000-000000000001' and max_party_size = 5));
+  perform tests.expect_error('6 alumnos no entran',
+    $q$update public.offerings set max_party_size = 6 where id = '55555555-0000-4000-8000-000000000001'$q$, 'violates check constraint');
 end
 $$;
 

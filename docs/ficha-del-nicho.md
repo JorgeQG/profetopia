@@ -9,7 +9,7 @@
 - **Proveedor:** profesor o profesora particular, **persona natural, siempre titulado**. Vale un título de pedagogía o un título profesional afín a la materia que enseña (ej. ingeniería para Matemática). El perfil muestra cuál es.
 - **Unidad de venta (las cuatro):**
   1. **Clase individual:** 1 alumno, duración de 60, 90 o 120 min *(supuesto)*, precio por hora.
-  2. **Clase para grupo pequeño:** de 2 a 4 alumnos que llegan juntos, con precio por alumno y tramos (más alumnos, menos por alumno).
+  2. **Clase para grupo pequeño:** de 2 a 5 alumnos que llegan juntos (tope subido de 4 a 5 el 2026-12-21, pedido del usuario), con precio por alumno y tramos (más alumnos, menos por alumno).
   3. **Paquete de clases:** N clases prepagadas con descuento, que se agendan de a una.
   4. **Curso grupal con cupos:** ej. preu PAES Matemática, con N cupos y varias sesiones en fechas fijas.
 - **Dónde ocurre:** online (enlace de videollamada) o presencial. Para lo presencial, cada profesor declara si va a domicilio (con las comunas que cubre), si recibe en su espacio, o las dos cosas.
@@ -18,7 +18,7 @@
 - **Cliente:** personas, sin empresas ni colegios por ahora. Una **cuenta** (apoderado o alumno adulto) paga y tiene uno o más **perfiles de alumno**: nombre, curso o nivel y, si se quiere, NEE. Un alumno adulto es su propio perfil.
 
 ## Búsqueda y reserva
-- **Parámetros de búsqueda:** materia, nivel (básica / media / PAES / universidad), modalidad (online / a domicilio / en el espacio del profesor), comuna (solo si es presencial), fecha y hora, duración, número de alumnos (1–4).
+- **Parámetros de búsqueda:** materia, nivel (básica / media / PAES / universidad), modalidad (online / a domicilio / en el espacio del profesor), comuna (solo si es presencial), fecha y hora, duración, número de alumnos (1–5).
 - **Filtro de elegibilidad:** experiencia en NEE. La solicitud dice "necesita NEE" y el profesor declara que tiene esa experiencia; si no calza, no se le ofrece al cliente, y la base rechaza una reserva forzada. Es el equivalente de los "requisitos del lugar" de Eatopía. Que el profesor sea titulado no se filtra: lo son todos.
 - **Capacidad:** franjas que no se superponen, más un margen entre clases que fija cada profesor (ej. 0 min online, 30–60 min si se traslada). Los cursos grupales bloquean la agenda en sus sesiones. *(supuesto: respuesta no enviada; elegí la recomendada)*
 - **Anticipación mínima:** 24 h, configurable por profesor. **Horizonte:** 3 meses. *(supuesto)*
@@ -60,7 +60,7 @@
 | chef | `provider` | profesor/a | tú / tu perfil |
 | menú | `offering` | clase (materia + nivel + modalidad) | tu clase |
 | parámetros del evento | `request` | lo que buscas | solicitud |
-| comensales | `party_size` | alumnos (1–4) | alumnos |
+| comensales | `party_size` | alumnos (1–5) | alumnos |
 | cliente | `client` (cuenta que paga) | tu cuenta | apoderado/a |
 | *(nuevo)* | `learner` (perfil de alumno) | alumno/a | alumno/a |
 | equipamiento de cocina | `required_features` / `provider_features` | necesita NEE | experiencia NEE |

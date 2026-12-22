@@ -61,4 +61,4 @@ export const ALLOWED_DURATIONS = [60, 90, 120] as const;
 export type DurationMin = (typeof ALLOWED_DURATIONS)[number];
 
 /** Máximo de alumnos en una clase (individual o grupo pequeño). */
-export const PARTY_SIZE_LIMIT = 4;
+export const PARTY_SIZE_LIMIT = 5;

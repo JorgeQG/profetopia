@@ -55,13 +55,16 @@ export function ScrollChips({
 }
 
 /*
- * Tres círculos trazados a mano para encerrar una palabra. Se turnan en orden
- * (1, 2, 3, 1, 2, 3…), así cada palabra parece encerrada por separado.
+ * Las tres maneras de cerrar el círculo a mano. Cada palabra las usa en orden:
+ * la 1.ª vez que se elige, la 1; la siguiente, la 2; luego la 3, y vuelve a la 1.
  */
 const WORD_LOOPS = [
+  // Se pasa del punto de partida y sigue un trecho por encima.
   "M14 27 C6 12 60 3 108 5 C160 7 197 13 194 26 C191 39 140 43 92 41 C44 39 4 33 8 20 C11 11 40 6 70 6",
-  "M184 11 C200 21 192 38 120 41 C60 43 6 38 7 24 C8 10 70 3 118 4 C160 5 192 9 196 21 C198 30 184 36 162 38",
-  "M30 9 C80 1 170 2 193 17 C205 30 160 43 98 42 C40 42 3 35 6 22 C9 12 30 7 54 4",
+  // No alcanza a cerrar: queda una abertura arriba a la izquierda.
+  "M42 5 C90 0 170 2 192 15 C204 28 165 42 100 42 C42 42 4 36 5 23 C6 16 10 12 19 9",
+  // Cierra y remata con una colita hacia afuera, arriba a la derecha.
+  "M190 14 C170 3 60 1 24 8 C2 14 2 34 40 40 C90 46 170 42 192 30 C200 22 196 12 178 6 C188 2 198 -2 206 -7",
 ] as const;
 
 /** Renglones del cuaderno: 32 px entre líneas; la primera cae a 24 px del borde de la hoja (globals.css: .sheet). */
@@ -106,37 +109,6 @@ export function WrittenChoice({
   name,
   options,
   selected,
-}: {
-  legend: string;
-  name: string;
-  options: readonly Option[];
-  selected: string;
-}) {
-  const { ref, pad } = useOnTheRules();
-  return (
-    <fieldset className="min-w-0">
-      <legend className="font-bold text-text">{legend}</legend>
-      <div ref={ref} className="written" style={{ paddingTop: pad }}>
-        {options.map((o, i) => (
-          <label key={o.value} className="written-word">
-            <input type="radio" name={name} value={o.value} defaultChecked={o.value === selected} />
-            <svg className="ink-loop" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden focusable="false">
-              <path pathLength={1} d={WORD_LOOPS[i % WORD_LOOPS.length]} />
-            </svg>
-            {o.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-/** Selector segmentado: 2 a 4 opciones cortas en una línea. */
-export function Segmented({
-  legend,
-  name,
-  options,
-  selected,
   onChange,
 }: {
   legend: string;
@@ -145,64 +117,37 @@ export function Segmented({
   selected: string;
   onChange?: (value: string) => void;
 }) {
+  const { ref, pad } = useOnTheRules();
+  // Cuántas veces se ha elegido cada palabra: decide cuál de los 3 cierres le toca.
+  const [times, setTimes] = useState<Record<string, number>>(() => ({ [selected]: 1 }));
   return (
-    <fieldset>
-      <legend className="mb-1 font-bold text-text">{legend}</legend>
-      <div className="seg" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
-        {options.map((o) => (
-          <label key={o.value} className="seg-item">
-            <input
-              type="radio"
-              name={name}
-              value={o.value}
-              defaultChecked={o.value === selected}
-              onChange={() => onChange?.(o.value)}
-            />
-            <InkLoop />
-            <span>{o.label}</span>
-          </label>
-        ))}
+    <fieldset className="min-w-0">
+      <legend className="font-bold text-text">{legend}</legend>
+      <div ref={ref} className="written" style={{ paddingTop: pad }}>
+        {options.map((o) => {
+          const n = times[o.value] ?? 0;
+          return (
+            <label key={o.value} className="written-word">
+              <input
+                type="radio"
+                name={name}
+                value={o.value}
+                defaultChecked={o.value === selected}
+                onChange={() => {
+                  setTimes((t) => ({ ...t, [o.value]: (t[o.value] ?? 0) + 1 }));
+                  onChange?.(o.value);
+                }}
+              />
+              {/* key: al volver a elegirla, el trazo nuevo se dibuja desde cero. */}
+              <svg key={n} className="ink-loop" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden focusable="false">
+                <path pathLength={1} d={WORD_LOOPS[Math.max(0, n - 1) % WORD_LOOPS.length]} />
+              </svg>
+              {o.label}
+            </label>
+          );
+        })}
       </div>
     </fieldset>
-  );
-}
-
-/** Contador con − y +. Manda su valor en un input oculto. */
-export function Stepper({
-  label,
-  name,
-  min,
-  max,
-  initial,
-  unit,
-}: {
-  label: string;
-  name: string;
-  min: number;
-  max: number;
-  initial: number;
-  unit: (n: number) => string;
-}) {
-  const [n, setN] = useState(initial);
-  const id = useId();
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <span id={id} className="font-bold text-text">
-        {label}
-      </span>
-      <div className="stepper" role="group" aria-labelledby={id}>
-        <button type="button" aria-label={`Menos ${label.toLowerCase()}`} disabled={n <= min} onClick={() => setN(n - 1)}>
-          −
-        </button>
-        <output aria-live="polite" className="min-w-20 text-center font-bold text-ink-strong">
-          {unit(n)}
-        </output>
-        <button type="button" aria-label={`Más ${label.toLowerCase()}`} disabled={n >= max} onClick={() => setN(n + 1)}>
-          +
-        </button>
-        <input type="hidden" name={name} value={n} />
-      </div>
-    </div>
   );
 }
 
@@ -256,23 +201,31 @@ export function AreaPicker({
   const norm = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const shown = areas.filter((a) => norm(a.name).includes(norm(query)));
   const titleId = useId();
+  const labelId = useId();
+  const { ref, pad } = useOnTheRules();
 
   return (
     <div>
-      <p className="mb-1 font-bold text-text">Comuna</p>
-      <button
-        type="button"
-        className="picker-btn"
-        disabled={disabled}
-        aria-haspopup="dialog"
-        onClick={() => {
-          setQuery("");
-          dialog.current?.showModal();
-        }}
-      >
-        <span className="min-w-0 truncate">{disabled ? disabledText : (current?.name ?? "Elegir comuna")}</span>
-        {!disabled && <span aria-hidden className="text-ink">Cambiar</span>}
-      </button>
+      <p id={labelId} className="font-bold text-text">
+        Comuna
+      </p>
+      {/* Escrita en la hoja como las demás respuestas; al tocarla se abre el buscador. */}
+      <div ref={ref} className="written" style={{ paddingTop: pad }}>
+        <button
+          type="button"
+          className="written-word written-pick"
+          disabled={disabled}
+          aria-haspopup="dialog"
+          aria-describedby={labelId}
+          onClick={() => {
+            setQuery("");
+            dialog.current?.showModal();
+          }}
+        >
+          <span className="min-w-0 truncate">{disabled ? disabledText : (current?.name ?? "elegir comuna")}</span>
+          {!disabled && <span className="written-pick-hint">cambiar</span>}
+        </button>
+      </div>
       {/* Sin comuna enviada cuando no hace falta (online). */}
       <dialog
         ref={dialog}

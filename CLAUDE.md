@@ -23,7 +23,7 @@ La plataforma **vende la clase completa** y cobra una **comisión que elige el p
 
 ### Unidades de venta
 1. **Clase individual** (1 alumno, 60/90/120 min) — núcleo, Fases 1–9.
-2. **Clase para grupo pequeño** (2–4 alumnos juntos, tramos por alumno) — núcleo, Fases 1–9.
+2. **Clase para grupo pequeño** (2–5 alumnos juntos, tramos por alumno; tope 5 desde 2026-12-21) — núcleo, Fases 1–9.
 3. **Paquete de clases** (N clases prepagadas, se agendan de a una) — Fase 10.
 4. **Curso grupal con cupos** (preu PAES, sesiones fijas) — Fase 11.
 
@@ -35,7 +35,7 @@ El esquema del núcleo deja su lugar (`bookings.package_credit_id`, `bookings.co
 | proveedor | `provider` | profesor/a | tú / tu perfil |
 | servicio | `offering` | clase (materia + nivel) | tu clase |
 | solicitud | `request` | lo que buscas | solicitud |
-| tamaño del grupo | `party_size` | alumnos (1–4) | alumnos |
+| tamaño del grupo | `party_size` | alumnos (1–5) | alumnos |
 | cuenta que paga | `client` | tu cuenta | apoderado/a |
 | perfil de alumno | `learner` | alumno/a | alumno/a |
 | requisito / rasgo | `required_features` / `provider_features` (hoy: `nee`) | necesita NEE | experiencia NEE |
