@@ -310,6 +310,12 @@ form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
   z-index: 10;
 }
 
+/* Antes de que notebook.tsx mida y fije el alto (al cargar, sin JavaScript todavía),
+   la hoja actual ocupa su alto natural: así el cuaderno no se monta sobre lo de abajo. */
+.notebook-stack:not([style*="height"]) > .sheet[data-state="current"] {
+  position: relative;
+}
+
 .notebook-stack > .sheet[data-state="future"] {
   z-index: 5;
   visibility: hidden;
@@ -606,79 +612,204 @@ form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
   animation: ink-draw 520ms cubic-bezier(0.6, 0.1, 0.3, 1) forwards;
 }
 
-/* Calendario anotado (WrittenCalendar): una semana por renglón. */
-.written-cal {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  justify-items: center;
-  max-width: 22rem;
+/* Post-it del mes (PostItCalendar). Pegado un poco chueco sobre la hoja; al cambiar
+   de mes, la hoja de arriba se dobla desde su borde pegado (arriba). */
+.postit {
+  position: relative;
+  width: min(19rem, 100%);
+  margin: 0.6rem 0 0.25rem 0.25rem;
+  perspective: 900px;
+  transform: rotate(-1.5deg);
 }
 
-.written-cal-month {
-  grid-column: 1 / -1;
-  justify-self: start;
-  height: 32px;
-  box-sizing: border-box;
-  padding: 0 6px 5px;
-  display: flex;
-  align-items: flex-end;
+.postit-sheet {
+  position: relative;
+  padding: 0.35rem 0.7rem 0.6rem;
+  background: #fff1a6;
+  background-image: linear-gradient(to bottom, rgb(0 0 0 / 0.05), transparent 1.6rem);
+  box-shadow:
+    0 1px 1px rgb(60 50 20 / 0.12),
+    0 12px 18px -14px rgb(60 50 20 / 0.55);
+  border-radius: 2px 2px 3px 14px / 2px 2px 3px 6px;
+}
+
+.postit-head {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+}
+
+.postit-month {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: center;
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.postit-arrow {
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.postit-arrow-next {
+  grid-column: 3;
+}
+
+.postit-arrow svg {
+  width: 26px;
+  height: 26px;
+}
+
+.postit-arrow path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.postit-arrow:hover:not(:disabled) {
+  background: rgb(31 58 138 / 0.08);
+}
+
+.postit-arrow:focus-visible {
+  outline: 3px solid var(--ink-strong);
+  outline-offset: 1px;
+}
+
+.postit-arrow:disabled {
+  color: #b9ae7a;
+  cursor: not-allowed;
+}
+
+.postit-arrow-space {
+  width: 44px;
+}
+
+.postit-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: 27px;
+  justify-items: center;
+  align-items: end;
+}
+
+.postit-weekday {
+  align-self: center;
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.1rem;
+  color: #6b5f2e;
+}
+
+.postit-day {
+  position: relative;
+  min-width: 2.3rem;
+  height: 27px;
+  padding-bottom: 3px;
   font-family: var(--font-caveat), cursive;
   font-size: 1.3rem;
   line-height: 1;
-  color: var(--muted);
-}
-
-.written-cal-head,
-.written-cal-past {
-  position: relative;
-  height: 32px;
-  box-sizing: border-box;
-  padding-bottom: 5px;
-  display: flex;
+  display: inline-flex;
   align-items: flex-end;
-  font-family: var(--font-caveat), cursive;
-  line-height: 1;
+  justify-content: center;
 }
 
-.written-cal-head {
-  font-size: 1.15rem;
-  color: var(--muted);
+/* Lo que ya pasó, tachado con lápiz; lo que está más allá del horizonte, apenas marcado. */
+.postit-past,
+.postit-later {
+  color: #8a7f55;
 }
 
-/* Lo que ya pasó, tachado con lápiz. */
-.written-cal-past {
-  font-size: 1.5rem;
-  color: #8a857a;
+.postit-later {
+  opacity: 0.55;
 }
 
-.written-cal-past svg {
+.postit-past svg {
   position: absolute;
-  left: -5px;
-  top: 4px;
-  width: calc(100% + 10px);
-  height: 26px;
+  left: 4px;
+  right: 4px;
+  top: 6px;
+  width: calc(100% - 8px);
+  height: 18px;
   overflow: visible;
 }
 
-.written-cal-past path {
+.postit-past path {
   fill: none;
-  stroke: #8a857a;
+  stroke: #8a7f55;
   stroke-width: 1.6;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 
-.written-cal-day {
-  min-width: 2.5rem;
+.written-word.is-picked {
+  color: var(--ink);
+  font-weight: 700;
 }
 
-.written-cal-newmonth {
+.written-word.is-picked .ink-loop {
+  opacity: 1;
+}
+
+.written-word.is-picked .ink-loop path {
+  stroke-dashoffset: 0;
+}
+
+/* La hoja que se dobla: va encima, articulada en su borde de arriba. */
+.postit-flip {
   position: absolute;
-  top: -2px;
-  right: -6px;
-  font-size: 0.85rem;
-  font-weight: 400;
-  color: var(--muted);
+  inset: 0;
+  z-index: 2;
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+
+.postit-flip[data-dir="up"] {
+  animation: postit-up 620ms cubic-bezier(0.45, 0.05, 0.7, 0.4) forwards;
+}
+
+.postit-flip[data-dir="down"] {
+  animation: postit-down 620ms cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+}
+
+@keyframes postit-up {
+  0% {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotateX(-165deg) translateY(-8px);
+    opacity: 0;
+  }
+}
+
+@keyframes postit-down {
+  0% {
+    transform: rotateX(-165deg) translateY(-8px);
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
 }
 
 /* Reloj a mano (WrittenClock): esfera, aguja y las horas alrededor. */
@@ -690,7 +821,7 @@ form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
 
 .written-clock {
   position: relative;
-  width: min(15rem, 100%);
+  width: min(13.5rem, 100%);
   aspect-ratio: 1;
 }
 
@@ -731,6 +862,13 @@ form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
   min-width: 40px;
   padding-bottom: 8px;
   transform: translate(-50%, -50%);
+}
+
+/* Al presionar, el número baja 1 px pero sigue en su lugar de la esfera: sin esto,
+   el estilo de .written-word:active le quitaba el centrado, el número saltaba bajo
+   el dedo y el clic se perdía. */
+.written-clock-hour:active {
+  transform: translate(-50%, calc(-50% + 1px));
 }
 
 .written-clock-note {

@@ -52,8 +52,8 @@ function addDays(isoDay: string, n: number): string {
   return new Date(Date.UTC(y!, m! - 1, d! + n)).toISOString().slice(0, 10);
 }
 
-/** Los próximos días que se pueden elegir (desde mañana). */
-export function upcomingDays(count = 10): DayOption[] {
+/** Los próximos días que se pueden elegir: desde mañana y hasta el horizonte de 3 meses (90 días). */
+export function upcomingDays(count = 90): DayOption[] {
   const today = todayInChile();
   const weekday = new Intl.DateTimeFormat("es-CL", { weekday: "short", timeZone: "UTC" });
   const date = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", timeZone: "UTC" });

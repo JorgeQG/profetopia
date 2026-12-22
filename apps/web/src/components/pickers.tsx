@@ -186,18 +186,116 @@ function isoParts(iso: string) {
   return { day: d!, month: m! - 1, mondayIndex: (date.getUTCDay() + 6) % 7, date };
 }
 
-function shiftIso(iso: string, n: number): string {
-  const { date } = isoParts(iso);
-  date.setUTCDate(date.getUTCDate() + n);
-  return date.toISOString().slice(0, 10);
+const monthOf = (iso: string) => iso.slice(0, 7);
+
+type DayCell =
+  | { kind: "blank"; key: string }
+  | { kind: "past"; iso: string; day: number }
+  | { kind: "later"; iso: string; day: number }
+  | { kind: "day"; iso: string; day: number; label: string };
+
+/** Las celdas de un mes en 6 semanas fijas (lunes primero), para que el post-it no cambie de alto. */
+function monthCells(month: string, selectable: Map<string, string>, first: string): DayCell[] {
+  const [y, m] = month.split("-").map(Number);
+  const lead = isoParts(`${month}-01`).mondayIndex;
+  const length = new Date(Date.UTC(y!, m!, 0)).getUTCDate();
+  const cells: DayCell[] = Array.from({ length: lead }, (_, i) => ({ kind: "blank", key: `b${i}` }));
+  for (let d = 1; d <= length; d++) {
+    const iso = `${month}-${String(d).padStart(2, "0")}`;
+    const label = selectable.get(iso);
+    if (label) cells.push({ kind: "day", iso, day: d, label });
+    else if (iso < first) cells.push({ kind: "past", iso, day: d });
+    else cells.push({ kind: "later", iso, day: d });
+  }
+  while (cells.length < 42) cells.push({ kind: "blank", key: `a${cells.length}` });
+  return cells;
+}
+
+function monthTitle(month: string, firstYear: number) {
+  const [y, m] = month.split("-").map(Number);
+  return `${MONTHS[m! - 1]}${y !== firstYear ? ` ${y}` : ""}`;
+}
+
+/** Una hoja del post-it: el nombre del mes, las iniciales y los días. Sin radios si solo se está doblando. */
+function PostItSheet({
+  month,
+  cells,
+  title,
+  name,
+  value,
+  ink,
+  onPick,
+  nav,
+}: {
+  month: string;
+  cells: DayCell[];
+  title: string;
+  name?: string;
+  value: string;
+  ink: ReturnType<typeof useInkMarks>;
+  onPick?: (iso: string) => void;
+  nav?: ReactNode;
+}) {
+  const live = Boolean(name && onPick);
+  return (
+    <div className="postit-sheet" data-month={month}>
+      <div className="postit-head">
+        {nav}
+        <p className="postit-month">{title}</p>
+      </div>
+      <div className="postit-grid">
+        {WEEKDAY_INITIALS.map((w, i) => (
+          <span key={i} className="postit-weekday" aria-hidden>
+            {w}
+          </span>
+        ))}
+        {cells.map((c) => {
+          if (c.kind === "blank") return <span key={c.key} aria-hidden />;
+          if (c.kind === "past") {
+            return (
+              <span key={c.iso} className="postit-day postit-past" aria-hidden>
+                {c.day}
+                <svg viewBox="0 0 20 24" preserveAspectRatio="none" focusable="false">
+                  <path d="M2 3 C8 10 13 16 19 22 M18 2 C12 9 7 15 2 23" />
+                </svg>
+              </span>
+            );
+          }
+          if (c.kind === "later") {
+            return (
+              <span key={c.iso} className="postit-day postit-later" aria-hidden>
+                {c.day}
+              </span>
+            );
+          }
+          if (!live) {
+            return (
+              <span key={c.iso} className={`written-word postit-day ${c.iso === value ? "is-picked" : ""}`} aria-hidden>
+                {c.iso === value && <InkMark mark={ink.mark(c.iso)} />}
+                {c.day}
+              </span>
+            );
+          }
+          return (
+            <label key={c.iso} className="written-word postit-day">
+              <input type="radio" name={name} value={c.iso} checked={c.iso === value} onChange={() => onPick?.(c.iso)} />
+              <InkMark mark={ink.mark(c.iso)} />
+              <span aria-hidden>{c.day}</span>
+              <span className="sr-only">{c.label}</span>
+            </label>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 /**
- * La fecha como calendario anotado en la hoja: una semana por renglón, con las
- * iniciales de los días arriba. Lo que ya pasó de la primera semana queda tachado
- * con lápiz; donde empieza un mes nuevo se anota el mes chiquito.
+ * La fecha como un post-it pegado en la hoja, un mes por hoja del taco. Al pasar al
+ * mes siguiente, la hoja de arriba se dobla hacia arriba y se va; al volver, la del
+ * mes anterior baja doblándose desde arriba y lo tapa otra vez.
  */
-export function WrittenCalendar({
+export function PostItCalendar({
   legend,
   name,
   days,
@@ -209,62 +307,90 @@ export function WrittenCalendar({
   days: readonly { value: string; label: string }[];
   selected: string;
 }) {
-  const { ref, pad } = useOnTheRules();
   const ink = useInkMarks(selected);
+  const [value, setValue] = useState(selected);
+  const [shown, setShown] = useState(monthOf(selected));
+  // La hoja que se está doblando: "up" se va hacia arriba (avanzar), "down" baja (retroceder).
+  const [flip, setFlip] = useState<{ month: string; dir: "up" | "down"; n: number } | null>(null);
   const first = days[0]!.value;
-  const lead = isoParts(first).mondayIndex;
-  type Cell = { kind: "past"; iso: string } | { kind: "day"; iso: string; label: string } | { kind: "empty"; key: string };
-  const cells: Cell[] = [
-    ...Array.from({ length: lead }, (_, i): Cell => ({ kind: "past", iso: shiftIso(first, i - lead) })),
-    ...days.map((d): Cell => ({ kind: "day", iso: d.value, label: d.label })),
-  ];
-  while (cells.length % 7) cells.push({ kind: "empty", key: `e${cells.length}` });
-  const firstMonth = isoParts(first).month;
+  const firstYear = Number(first.slice(0, 4));
+  const selectable = new Map(days.map((d) => [d.value, d.label]));
+  const months = [...new Set(days.map((d) => monthOf(d.value)))];
+  const at = months.indexOf(shown);
+
+  function go(delta: 1 | -1) {
+    const target = months[at + delta];
+    if (!target || flip) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(target);
+      return;
+    }
+    if (delta > 0) {
+      setFlip({ month: shown, dir: "up", n: Date.now() });
+      setShown(target);
+    } else {
+      setFlip({ month: target, dir: "down", n: Date.now() });
+    }
+  }
+
+  function done() {
+    if (flip?.dir === "down") setShown(flip.month);
+    setFlip(null);
+  }
+
+  const pick = (iso: string) => {
+    ink.pick(iso);
+    setValue(iso);
+  };
+
+  const nav = (
+    <>
+      <button type="button" className="postit-arrow" aria-label="Mes anterior" disabled={at <= 0 || Boolean(flip)} onClick={() => go(-1)}>
+        <svg viewBox="0 0 24 24" aria-hidden focusable="false"><path d="M15 4 C11 8 8 11 7 12 C9 14 12 17 15.5 20" /></svg>
+      </button>
+      <button
+        type="button"
+        className="postit-arrow postit-arrow-next"
+        aria-label="Mes siguiente"
+        disabled={at >= months.length - 1 || Boolean(flip)}
+        onClick={() => go(1)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden focusable="false"><path d="M9 4 C13 8 16 11 17 12 C15 14 12 17 8.5 20" /></svg>
+      </button>
+    </>
+  );
+
   return (
     <fieldset className="min-w-0">
       <legend className="font-bold text-text">{legend}</legend>
-      <div ref={ref} className="written-cal" style={{ paddingTop: pad }}>
-        <p className="written-cal-month" aria-hidden>
-          {MONTHS[firstMonth]}
+      {/* El día elegido viaja en el formulario aunque su mes no esté a la vista. */}
+      {monthOf(value) !== shown && <input type="hidden" name={name} value={value} />}
+      <div className="postit">
+        <p className="sr-only" aria-live="polite">
+          {monthTitle(shown, firstYear)}
         </p>
-        {WEEKDAY_INITIALS.map((w, i) => (
-          <span key={i} className="written-cal-head" aria-hidden>
-            {w}
-          </span>
-        ))}
-        {cells.map((c) => {
-          if (c.kind === "empty") return <span key={c.key} aria-hidden />;
-          const { day, month } = isoParts(c.iso);
-          if (c.kind === "past") {
-            return (
-              <span key={c.iso} className="written-cal-past" aria-hidden>
-                {day}
-                <svg viewBox="0 0 20 24" preserveAspectRatio="none" focusable="false">
-                  <path d="M2 3 C8 10 13 16 19 22 M18 2 C12 9 7 15 2 23" />
-                </svg>
-              </span>
-            );
-          }
-          return (
-            <label key={c.iso} className="written-word written-cal-day">
-              <input
-                type="radio"
-                name={name}
-                value={c.iso}
-                defaultChecked={c.iso === selected}
-                onChange={() => ink.pick(c.iso)}
-              />
-              <InkMark mark={ink.mark(c.iso)} />
-              <span aria-hidden>{day}</span>
-              {day === 1 && month !== firstMonth && (
-                <span className="written-cal-newmonth" aria-hidden>
-                  {MONTHS[month]!.slice(0, 3)}
-                </span>
-              )}
-              <span className="sr-only">{c.label}</span>
-            </label>
-          );
-        })}
+        <PostItSheet
+          month={shown}
+          cells={monthCells(shown, selectable, first)}
+          title={monthTitle(shown, firstYear)}
+          name={name}
+          value={value}
+          ink={ink}
+          onPick={pick}
+          nav={nav}
+        />
+        {flip && (
+          <div key={flip.n} className="postit-flip" data-dir={flip.dir} onAnimationEnd={(e) => e.target === e.currentTarget && done()} aria-hidden>
+            <PostItSheet
+              month={flip.month}
+              cells={monthCells(flip.month, selectable, first)}
+              title={monthTitle(flip.month, firstYear)}
+              value={value}
+              ink={ink}
+              nav={<span className="postit-arrow-space" />}
+            />
+          </div>
+        )}
       </div>
     </fieldset>
   );

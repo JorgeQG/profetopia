@@ -11,7 +11,7 @@ import {
   SUBJECTS,
   type Modality,
 } from "@profetopia/shared";
-import { AreaPicker, Toggle, WrittenCalendar, WrittenChoice, WrittenClock } from "./pickers";
+import { AreaPicker, Toggle, PostItCalendar, WrittenChoice, WrittenClock } from "./pickers";
 import { Notebook } from "./notebook";
 import { TIMES, type DayOption, type SearchInput } from "@/lib/search-params";
 
@@ -140,7 +140,7 @@ export function SearchNotebook({
               hint: "Día y hora de inicio, en hora de Chile.",
               content: (
                 <>
-                  <WrittenCalendar
+                  <PostItCalendar
                     legend="Día"
                     name="dia"
                     selected={input.day}
