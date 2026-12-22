@@ -533,27 +533,6 @@ form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
 
 /* ── Controles compactos del cuaderno (components/pickers.tsx) ─────────── */
 
-/* Fila deslizable: una línea, con aire arriba y abajo para el trazo de tinta. */
-.hscroll {
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  padding: 10px 12px;
-  margin-inline: -12px;
-  mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 28px), transparent 100%);
-}
-
-.hscroll::-webkit-scrollbar {
-  display: none;
-}
-
-.hscroll > .chip {
-  scroll-snap-align: center;
-}
-
 /* Palabras escritas sobre los renglones (WrittenChoice): sin caja, en lápiz.
    Cada fila mide un renglón (32 px) y la letra se apoya en la línea. */
 .written {
@@ -625,6 +604,142 @@ form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
 .written-word:has(input:checked) .ink-loop path {
   stroke-width: 2.4;
   animation: ink-draw 520ms cubic-bezier(0.6, 0.1, 0.3, 1) forwards;
+}
+
+/* Calendario anotado (WrittenCalendar): una semana por renglón. */
+.written-cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  max-width: 22rem;
+}
+
+.written-cal-month {
+  grid-column: 1 / -1;
+  justify-self: start;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 6px 5px;
+  display: flex;
+  align-items: flex-end;
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.written-cal-head,
+.written-cal-past {
+  position: relative;
+  height: 32px;
+  box-sizing: border-box;
+  padding-bottom: 5px;
+  display: flex;
+  align-items: flex-end;
+  font-family: var(--font-caveat), cursive;
+  line-height: 1;
+}
+
+.written-cal-head {
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+
+/* Lo que ya pasó, tachado con lápiz. */
+.written-cal-past {
+  font-size: 1.5rem;
+  color: #8a857a;
+}
+
+.written-cal-past svg {
+  position: absolute;
+  left: -5px;
+  top: 4px;
+  width: calc(100% + 10px);
+  height: 26px;
+  overflow: visible;
+}
+
+.written-cal-past path {
+  fill: none;
+  stroke: #8a857a;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.written-cal-day {
+  min-width: 2.5rem;
+}
+
+.written-cal-newmonth {
+  position: absolute;
+  top: -2px;
+  right: -6px;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Reloj a mano (WrittenClock): esfera, aguja y las horas alrededor. */
+.written-clock-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.written-clock {
+  position: relative;
+  width: min(15rem, 100%);
+  aspect-ratio: 1;
+}
+
+.written-clock-face,
+.written-clock-hand {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.written-clock-face path {
+  fill: none;
+  stroke: #3b3934;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.written-clock-face circle {
+  fill: var(--ink);
+}
+
+.written-clock-hand path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ink-draw 520ms cubic-bezier(0.6, 0.1, 0.3, 1) 120ms forwards;
+}
+
+.written-clock-hour {
+  position: absolute;
+  height: 40px;
+  min-width: 40px;
+  padding-bottom: 8px;
+  transform: translate(-50%, -50%);
+}
+
+.written-clock-note {
+  margin-left: 0.6rem;
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
 }
 
 /* Interruptor. */
@@ -875,7 +990,8 @@ form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
   .margin-note {
     clip-path: none;
   }
-  .ink-loop path {
+  .ink-loop path,
+  .written-clock-hand path {
     stroke-dashoffset: 0;
   }
   ::view-transition-group(*),

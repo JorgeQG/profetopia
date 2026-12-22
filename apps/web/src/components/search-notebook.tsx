@@ -11,7 +11,7 @@ import {
   SUBJECTS,
   type Modality,
 } from "@profetopia/shared";
-import { AreaPicker, ScrollChips, Toggle, WrittenChoice } from "./pickers";
+import { AreaPicker, Toggle, WrittenCalendar, WrittenChoice, WrittenClock } from "./pickers";
 import { Notebook } from "./notebook";
 import { TIMES, type DayOption, type SearchInput } from "@/lib/search-params";
 
@@ -140,26 +140,13 @@ export function SearchNotebook({
               hint: "Día y hora de inicio, en hora de Chile.",
               content: (
                 <>
-                  <ScrollChips
+                  <WrittenCalendar
                     legend="Día"
                     name="dia"
                     selected={input.day}
-                    options={days.map((d) => ({
-                      value: d.value,
-                      label: (
-                        <span className="flex flex-col leading-tight">
-                          <span className="text-xs capitalize">{d.weekday}</span>
-                          <span>{d.date}</span>
-                        </span>
-                      ),
-                    }))}
+                    days={days.map((d) => ({ value: d.value, label: `${d.weekday} ${d.date}` }))}
                   />
-                  <ScrollChips
-                    legend="Hora de inicio"
-                    name="hora"
-                    selected={input.time}
-                    options={TIMES.map((t) => ({ value: t, label: t }))}
-                  />
+                  <WrittenClock legend="Hora" name="hora" selected={input.time} times={TIMES} />
                 </>
               ),
             },
