@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { InkLoop } from "./chips";
 
 /*
@@ -46,6 +46,83 @@ export function ScrollChips({
               onChange={(e) => e.currentTarget.closest("label")?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" })}
             />
             <InkLoop />
+            {o.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/*
+ * Tres círculos trazados a mano para encerrar una palabra. Se turnan en orden
+ * (1, 2, 3, 1, 2, 3…), así cada palabra parece encerrada por separado.
+ */
+const WORD_LOOPS = [
+  "M14 27 C6 12 60 3 108 5 C160 7 197 13 194 26 C191 39 140 43 92 41 C44 39 4 33 8 20 C11 11 40 6 70 6",
+  "M184 11 C200 21 192 38 120 41 C60 43 6 38 7 24 C8 10 70 3 118 4 C160 5 192 9 196 21 C198 30 184 36 162 38",
+  "M30 9 C80 1 170 2 193 17 C205 30 160 43 98 42 C40 42 3 35 6 22 C9 12 30 7 54 4",
+] as const;
+
+/** Renglones del cuaderno: 32 px entre líneas; la primera cae a 24 px del borde de la hoja (globals.css: .sheet). */
+const RULE_STEP = 32;
+const RULE_ROW_TOP = 24;
+
+/**
+ * Corre el bloque hacia abajo lo justo para que cada fila de palabras quede apoyada
+ * en un renglón de la hoja, por mucho que cambie lo de arriba (título, fuentes).
+ */
+function useOnTheRules() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pad, setPad] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const sheet = el?.closest<HTMLElement>(".sheet");
+    if (!el || !sheet) return;
+    const measure = () => {
+      let top = 0;
+      let n: HTMLElement | null = el;
+      while (n && n !== sheet) {
+        top += n.offsetTop;
+        n = n.offsetParent as HTMLElement | null;
+      }
+      if (n === sheet) setPad((((RULE_ROW_TOP - top) % RULE_STEP) + RULE_STEP) % RULE_STEP);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el.closest("[data-nb-body]") ?? sheet);
+    void document.fonts?.ready.then(measure);
+    return () => ro.disconnect();
+  }, []);
+  return { ref, pad };
+}
+
+/**
+ * Elección única escrita a mano sobre los renglones, sin caja de campo: la palabra
+ * elegida queda encerrada en un círculo de tinta. Por dentro son radios nativos.
+ */
+export function WrittenChoice({
+  legend,
+  name,
+  options,
+  selected,
+}: {
+  legend: string;
+  name: string;
+  options: readonly Option[];
+  selected: string;
+}) {
+  const { ref, pad } = useOnTheRules();
+  return (
+    <fieldset className="min-w-0">
+      <legend className="font-bold text-text">{legend}</legend>
+      <div ref={ref} className="written" style={{ paddingTop: pad }}>
+        {options.map((o, i) => (
+          <label key={o.value} className="written-word">
+            <input type="radio" name={name} value={o.value} defaultChecked={o.value === selected} />
+            <svg className="ink-loop" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden focusable="false">
+              <path pathLength={1} d={WORD_LOOPS[i % WORD_LOOPS.length]} />
+            </svg>
             {o.label}
           </label>
         ))}

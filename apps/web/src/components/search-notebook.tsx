@@ -11,11 +11,17 @@ import {
   SUBJECTS,
   type Modality,
 } from "@profetopia/shared";
-import { AreaPicker, ScrollChips, Segmented, Stepper, Toggle } from "./pickers";
+import { AreaPicker, ScrollChips, Segmented, Stepper, Toggle, WrittenChoice } from "./pickers";
 import { Notebook } from "./notebook";
 import { TIMES, type DayOption, type SearchInput } from "@/lib/search-params";
 
 const subjectName = new Map(SUBJECTS.map((s) => [s.code as string, s.name]));
+/** Como se anota en el cuaderno: corto, para que todas quepan escritas en la hoja. */
+const SUBJECT_SHORT: Record<string, string> = {
+  lenguaje: "Lenguaje",
+  historia: "Historia",
+  ciencias: "Ciencias",
+};
 const LEVEL_SHORT: Record<string, string> = { basica: "Básica", media: "Media", paes: "PAES", universidad: "Universidad" };
 
 /**
@@ -64,13 +70,13 @@ export function SearchNotebook({
               },
               content: (
                 <>
-                  <ScrollChips
+                  <WrittenChoice
                     legend="Materia"
                     name="materia"
                     selected={input.subject}
-                    options={SUBJECTS.map((x) => ({ value: x.code, label: x.name }))}
+                    options={SUBJECTS.map((x) => ({ value: x.code, label: SUBJECT_SHORT[x.code] ?? x.name }))}
                   />
-                  <Segmented
+                  <WrittenChoice
                     legend="Nivel"
                     name="nivel"
                     selected={input.level}

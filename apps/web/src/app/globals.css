@@ -617,6 +617,77 @@ form:has(input[name="modalidad"][value="online"]:checked) .solo-presencial {
   animation: ink-draw 480ms cubic-bezier(0.6, 0.1, 0.3, 1) forwards;
 }
 
+/* Palabras escritas sobre los renglones (WrittenChoice): sin caja, en lápiz.
+   Cada fila mide un renglón (32 px) y la letra se apoya en la línea. */
+.written {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.9rem;
+  padding-inline: 4px;
+}
+
+.written-word {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: flex-end;
+  height: 32px;
+  padding: 0 6px 5px;
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #3b3934;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.written-word:hover {
+  color: var(--ink);
+  text-decoration: underline wavy rgb(31 58 138 / 0.35) 1px;
+  text-underline-offset: 6px;
+}
+
+.written-word:active {
+  transform: translateY(1px);
+}
+
+.written-word input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.written-word:has(input:checked) {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.written-word:has(input:focus-visible) {
+  outline: 3px solid var(--ink-strong);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.written-word .ink-loop {
+  inset: -2px -8px -1px;
+  width: calc(100% + 16px);
+  height: calc(100% + 3px);
+}
+
+.written-word:has(input:checked) .ink-loop {
+  opacity: 1;
+}
+
+.written-word:has(input:checked) .ink-loop path {
+  stroke-width: 2.4;
+  animation: ink-draw 520ms cubic-bezier(0.6, 0.1, 0.3, 1) forwards;
+}
+
 /* Contador − n +. */
 .stepper {
   display: flex;
