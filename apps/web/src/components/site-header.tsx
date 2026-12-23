@@ -2,16 +2,18 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getSessionUser, HOME_BY_ROLE } from "@/lib/auth";
 import { signOut } from "@/app/actions/session";
+import { LogoMark } from "@/components/logo";
 
 const PLACE_LABEL = { client: "Mi cuenta", provider: "Mi panel", admin: "Equipo" } as const;
 
 export function SiteHeader() {
   return (
     <header className="border-b border-paper-line">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-5">
         <div className="flex items-center gap-6">
-          <Link href="/" className="font-display text-2xl font-bold text-ink-strong">
-            <span className="marker">Profetopía</span>
+          <Link href="/" className="flex min-h-11 items-center gap-1 font-display text-lg font-bold text-ink-strong sm:gap-2 sm:text-2xl">
+            <LogoMark className="size-9 shrink-0 sm:size-10" />
+            <span className="max-[359px]:sr-only">Profetopía</span>
           </Link>
           <nav aria-label="Secciones" className="hidden items-center gap-5 md:flex">
             <Link href="/#como-funciona" className="inline-flex min-h-11 items-center text-text hover:text-ink hover:underline">
@@ -34,11 +36,11 @@ async function SessionNav() {
   const user = await getSessionUser();
   if (!user) {
     return (
-      <nav aria-label="Cuenta" className="flex items-center gap-1">
-        <Link href="/entrar" className="inline-flex min-h-11 items-center px-3 font-bold text-ink hover:underline">
+      <nav aria-label="Cuenta" className="flex items-center gap-1 whitespace-nowrap">
+        <Link href="/entrar" className="inline-flex min-h-11 items-center px-2 sm:px-3 font-bold text-ink hover:underline">
           Entrar
         </Link>
-        <Link href="/registro" className="btn btn-secondary min-h-11 px-4">
+        <Link href="/registro" className="btn btn-secondary min-h-11 px-3! text-[0.9375rem] sm:px-4! sm:text-base">
           Crear cuenta
         </Link>
       </nav>

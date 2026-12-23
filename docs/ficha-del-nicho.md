@@ -51,7 +51,7 @@
   Los dos certificados se renuevan cada 12 meses; si uno vence, el profesor deja de aparecer en la búsqueda *(supuesto)*.
 - **Reseñas:** solo la escribe la cuenta que pagó una clase completada. Como las clases se repiten, la reseña es **una por cuenta y profesor**, y se puede actualizar hasta 30 días después de la última clase completada. El profesor no la responde ni la edita *(supuesto: adaptado de Eatopía)*.
 - **Lanzamiento:** 7% de comisión en las primeras 3 clases de cada profesor, durante sus primeros 3 meses. Nadie reserva antes de la apertura. **Fecha de apertura:** por definir.
-- **Marca:** color de acento y logo por definir, se ven en la Fase 3. Tono: cercano y claro; serio en temas de seguridad de menores y dinero *(supuesto)*.
+- **Marca:** logo propuesto el 2026-12-22 (el lápiz y el círculo de la nota forman la "p", con un 7; ver `docs/convenciones.md`). Tono: cercano y claro; serio en temas de seguridad de menores y dinero *(supuesto)*.
 
 ## Tabla de nombres
 

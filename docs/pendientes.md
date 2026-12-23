@@ -17,7 +17,7 @@
 ## De negocio (Claude no lo decide)
 - [ ] Dominio: ¿profetopia.cl está disponible? Bloquea la Fase 9.
 - [ ] Fecha de apertura. Bloquea `platform_schedule`.
-- [ ] Color de acento, logo y tono final. Bloquea la Fase 3.
+- [ ] Visto bueno del usuario al logo (propuesto el 2026-12-22, ya en pruebas) y tono final. Bloquea la Fase 3.
 - [ ] Paquetes (Fase 10): vencimiento de créditos, devolución de un crédito por cancelación, reembolso de lo no usado.
 - [ ] Cursos (Fase 11): mínimo de alumnos, qué pasa si no se llena, política de cancelación del curso.
 - [ ] ¿Se pide evidencia de la experiencia NEE o basta con que el profesor la declare?
