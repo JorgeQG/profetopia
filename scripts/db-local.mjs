@@ -52,9 +52,11 @@ function start() {
       "--locale=C", "--no-instructions"]);
   }
   if (!isRunning()) {
+    // En Linux la carpeta del socket por defecto es del sistema: se usa la del clúster.
+    const socket = process.platform === "win32" ? "" : ` -k ${dataDir}`;
     // stdio "ignore": en Windows el servidor hereda las tuberías y node se quedaría esperando.
     run("pg_ctl", ["start", "-D", dataDir, "-w", "-l", join(dataDir, "server.log"),
-      "-o", `-p ${port} -c listen_addresses=localhost -c timezone=UTC`], { stdio: "ignore" });
+      "-o", `-p ${port} -c listen_addresses=localhost -c timezone=UTC${socket}`], { stdio: "ignore" });
     console.log(`Postgres de pruebas en localhost:${port}`);
   }
 }
