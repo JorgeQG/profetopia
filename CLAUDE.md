@@ -166,6 +166,7 @@ pnpm dev · pnpm build · pnpm typecheck · pnpm lint · pnpm test · pnpm test:
 pnpm db:start · pnpm db:stop · pnpm db:reset · pnpm db:test
 ```
 - `db:*` usan un Postgres 16 **local y desechable** (`.pgdata`, puerto 54329) con una imitación mínima de Supabase (`supabase/tests/_supabase_stub.sql`): no hay Docker en el equipo (2026-12-20). `db:test` = base nueva + migraciones + seed + `supabase/tests/*.test.sql`.
+- GitHub Actions (`.github/workflows/pruebas.yml`) corre lint, tipos, pruebas, compilación y `db:test` en cada pull request y en `main`.
 - Las migraciones llegan al Supabase de pruebas pegándolas en su editor SQL (cuenta jorgequezadaappstore) y registrando la versión en `supabase_migrations.schema_migrations`: el conector de Supabase de Claude está en otra cuenta (ver `docs/pendientes.md`).
 
 ---
